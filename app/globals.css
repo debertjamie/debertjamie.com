@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
-/* Home accent (lime). Change the accent here only.
+/* Accent (oak green, from the motto in the footer). Canvas and WebGL can't read these: also update
+   home/globe.tsx (pin) and seasonal/fireworks.tsx.
    accent:      solid surfaces (contact block, CTA hover)
    accent-ink:  text placed on accent surfaces
-   accent-mark: small marks (dots, globe pin); darker in light mode so it shows on near-white
-   accent-text: hover text and underlines; lime-700 in light mode for AA contrast */
+   accent-mark: small marks and charts (dots, globe pin); lighter in dark mode so it shows on near-black
+   accent-text: hover text and underlines; lighter in dark mode for AA contrast */
 @theme {
-    --color-accent: oklch(84.1% 0.238 128.85);
-    --color-accent-hover: oklch(89.7% 0.196 126.665);
-    --color-accent-ink: oklch(27.4% 0.072 132.109);
-    --color-accent-mark: oklch(64.8% 0.2 131.684);
-    --color-accent-text: oklch(53.2% 0.157 131.589);
+    --color-accent: oklch(45% 0.085 152);
+    --color-accent-hover: oklch(51% 0.095 152);
+    --color-accent-ink: oklch(97% 0.02 150);
+    --color-accent-mark: oklch(45% 0.085 152);
+    --color-accent-text: oklch(45% 0.085 152);
 }
 
 * {
@@ -40,8 +41,8 @@
     --color-mist-700: oklch(0.80 0.006 250);
     --color-mist-800: oklch(0.90 0.004 250);
     --color-mist-900: oklch(0.97 0.003 250);
-    --color-accent-mark: oklch(84.1% 0.238 128.85);
-    --color-accent-text: oklch(84.1% 0.238 128.85);
+    --color-accent-mark: oklch(77% 0.11 152);
+    --color-accent-text: oklch(77% 0.11 152);
 }
 
 @keyframes shimmer {

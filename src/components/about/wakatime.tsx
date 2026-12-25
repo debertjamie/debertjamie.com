@@ -23,7 +23,7 @@ export async function Wakatime({ t }: { t: TFunction<"about", undefined> }) {
               <span className="truncate text-base font-medium">{lang.name}</span>
               <span className="h-3 rounded-full bg-mist-200 overflow-hidden">
                 <span
-                  className={`block h-full rounded-full ${i === 0 ? "bg-accent" : "bg-mist-500"}`}
+                  className={`block h-full rounded-full ${i === 0 ? "bg-accent-mark" : "bg-mist-500"}`}
                   style={{ width: `${Math.max((lang.total_seconds / max) * 100, 2)}%` }}
                 />
               </span>

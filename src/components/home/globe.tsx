@@ -99,7 +99,7 @@ export function Globe() {
       mapSamples: 18000,
       mapBrightness: 1.4,
       baseColor: [0.96, 0.98, 1],
-      markerColor: [0.396, 0.639, 0.051],
+      markerColor: [0.1, 0.5, 0.25],
       glowColor: [0.8, 0.8, 0.8],
       offset: [0.08, -0.06],
       markerElevation: 0.01,
@@ -152,8 +152,8 @@ export function Globe() {
   useEffect(() => {
     globeRef.current?.update(
       isDark
-        ? { dark: 1, baseColor: [0.35, 0.37, 0.4], glowColor: [0.12, 0.13, 0.15], mapBrightness: 5, markerColor: [0.639, 0.902, 0.208] }
-        : { dark: 0, baseColor: [0.96, 0.98, 1], glowColor: [0.8, 0.8, 0.8], mapBrightness: 1.4, markerColor: [0.396, 0.639, 0.051] },
+        ? { dark: 1, baseColor: [0.35, 0.37, 0.4], glowColor: [0.12, 0.13, 0.15], mapBrightness: 5, markerColor: [0.47, 0.81, 0.56] }
+        : { dark: 0, baseColor: [0.96, 0.98, 1], glowColor: [0.8, 0.8, 0.8], mapBrightness: 1.4, markerColor: [0.1, 0.5, 0.25] },
     );
   }, [isDark]);
 

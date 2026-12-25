@@ -3,10 +3,10 @@ import { getContributions, type ContributionLevel } from "@/src/lib/github";
 
 const levelClass: Record<ContributionLevel, string> = {
   NONE: "bg-mist-200",
-  FIRST_QUARTILE: "bg-accent/30",
-  SECOND_QUARTILE: "bg-accent/55",
-  THIRD_QUARTILE: "bg-accent/80",
-  FOURTH_QUARTILE: "bg-accent",
+  FIRST_QUARTILE: "bg-accent-mark/30",
+  SECOND_QUARTILE: "bg-accent-mark/55",
+  THIRD_QUARTILE: "bg-accent-mark/80",
+  FOURTH_QUARTILE: "bg-accent-mark",
 };
 
 // One column per week, Sunday on top, like the calendar on a GitHub profile.
