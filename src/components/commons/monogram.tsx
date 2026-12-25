@@ -1,11 +1,9 @@
 export function Monogram({
   name,
   className,
-  size,
 }: {
   name: string;
   className?: string;
-  size?: string;
 }) {
   function getInitials(str: string = "") {
     return str
@@ -20,12 +18,12 @@ export function Monogram({
 
   function getBgColor(str: string = "") {
     const colors = [
-      "bg-red-500",
-      "bg-green-500",
-      "bg-amber-500",
-      "bg-purple-500",
-      "bg-pink-500",
-      "bg-indigo-500",
+      "bg-red-700",
+      "bg-green-700",
+      "bg-amber-700",
+      "bg-purple-700",
+      "bg-pink-700",
+      "bg-indigo-700",
     ];
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -37,7 +35,7 @@ export function Monogram({
 
   return (
     <div
-      className={`flex items-center justify-center ${size === "default" && "w-15 h-15 text-lg"} text-white font-semibold ${getBgColor(name)} ${className}`}
+      className={`flex items-center justify-center text-white font-semibold ${getBgColor(name)} ${className}`}
     >
       {getInitials(name)}
     </div>

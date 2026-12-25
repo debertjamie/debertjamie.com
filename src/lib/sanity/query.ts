@@ -22,7 +22,7 @@ const noteField = groq`
   description
 `;
 
-export const friendsQuery = groq`*[_type == "friends"] | order(_updatedAt asc, _createdAt asc){
+export const friendsQuery = groq`*[_type == "friends"] | order(_createdAt asc){
   _id,
   name,
   desc,

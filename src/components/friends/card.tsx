@@ -13,32 +13,37 @@ function host(url: string) {
   }
 }
 
+// Hover fills the card with the accent, like the site's CTA buttons.
 export function Card({ props }: { props: FriendType }) {
   const [hasError, setHasError] = useState(false);
   return (
     <Link
       href={props.url}
-      className="group flex h-full items-start gap-4 rounded-3xl border border-mist-300 p-5 transition-colors hover:border-mist-900 hover:bg-mist-100"
+      className="group flex h-full flex-col gap-6 rounded-3xl border border-mist-300 bg-mist-100 p-6 transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink active:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-text"
     >
       {hasError || !props.avatar ? (
-        <Monogram name={props.name} className="rounded-2xl shrink-0" size="default" />
+        <Monogram name={props.name} className="size-20 shrink-0 rounded-2xl text-2xl" />
       ) : (
         <Image
           src={props.avatar}
           alt=""
-          width={60}
-          height={60}
-          className="size-15 shrink-0 rounded-2xl object-cover"
+          width={80}
+          height={80}
+          className="size-20 shrink-0 rounded-2xl object-cover"
           unoptimized
           onError={() => setHasError(true)}
         />
       )}
-      <span className="flex min-w-0 flex-col gap-1">
-        <span className="text-xl font-semibold leading-tight transition-colors group-hover:text-accent-text">
+      <span className="flex flex-col gap-2">
+        <span className="text-2xl font-semibold leading-tight tracking-tight wrap-anywhere">
           {props.name}
         </span>
-        <span className="text-sm text-mist-600 truncate">{host(props.url)}</span>
-        <span className="pt-1 text-base text-mist-700 text-pretty">{props.desc}</span>
+        <span className="text-base text-mist-700 text-pretty wrap-anywhere transition-colors group-hover:text-accent-ink">
+          {props.desc}
+        </span>
+      </span>
+      <span className="mt-auto truncate border-t border-mist-300 pt-4 text-sm text-mist-600 transition-colors group-hover:border-accent-ink/25 group-hover:text-accent-ink">
+        {host(props.url)}
       </span>
     </Link>
   );
