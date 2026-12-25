@@ -7,7 +7,15 @@
     "tagline": "Building things that matter, one commit at a time.",
     "cta_projects": "View Projects",
     "cta_blog": "Read Blog",
-    "scroll_hint": "Scroll down"
+    "scroll_hint": "Scroll down",
+    "pause": {
+      "christmas": "Pause snow",
+      "newyear": "Pause fireworks"
+    },
+    "resume": {
+      "christmas": "Resume snow",
+      "newyear": "Resume fireworks"
+    }
   },
   "grid": {
     "about_title": "A little about me",

@@ -1,10 +1,11 @@
 "use client";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useT } from "next-i18next/client";
 import { motion } from "framer-motion";
+import { Pause, Play } from "lucide-react";
 import { ExtendedLink as Link } from "../commons/extendlink";
 import { ScrollHint } from "./scroll-hint";
-import { SeasonalBackdrop } from "../seasonal/backdrop";
+import { SeasonalBackdrop, useSeason } from "../seasonal/backdrop";
 import usePrefersReducedMotion from "@/src/hooks/useReducedMotion";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -37,6 +38,8 @@ function Line({
 export function Hero() {
   const { t } = useT("home");
   const reduced = usePrefersReducedMotion();
+  const season = useSeason();
+  const [paused, setPaused] = useState(false);
 
   const after = {
     initial: reduced ? false : { opacity: 0, y: 12 },
@@ -46,7 +49,7 @@ export function Hero() {
 
   return (
     <section className="relative isolate min-h-[calc(100svh-4rem)] flex flex-col justify-end px-4 sm:px-8 pt-24 pb-24">
-      <SeasonalBackdrop />
+      <SeasonalBackdrop season={season} paused={paused} />
       <h1 className="font-semibold tracking-tighter leading-[0.9] text-[clamp(2.75rem,12vw,11rem)] [:lang(zh)_&]:text-[clamp(2.25rem,10vw,9rem)] wrap-break-word break-keep">
         <Line delay={0} reduced={reduced} className="text-mist-900">
           {t("hero.name.first")}
@@ -79,6 +82,17 @@ export function Hero() {
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
         <ScrollHint label={t("hero.scroll_hint")} />
       </div>
+
+      {season && !reduced && (
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          className="absolute bottom-3 right-4 sm:right-8 inline-flex items-center gap-2 py-3 text-sm font-medium text-mist-600 transition-colors hover:text-mist-900 hover:underline underline-offset-4 active:text-accent-text"
+        >
+          {paused ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
+          {t(`hero.${paused ? "resume" : "pause"}.${season}`)}
+        </button>
+      )}
     </section>
   );
 }

@@ -7,7 +7,15 @@
     "tagline": "一次提交，构建有意义的事物。",
     "cta_projects": "查看项目",
     "cta_blog": "阅读博客",
-    "scroll_hint": "向下滚动"
+    "scroll_hint": "向下滚动",
+    "pause": {
+      "christmas": "暂停飘雪",
+      "newyear": "暂停烟花"
+    },
+    "resume": {
+      "christmas": "继续飘雪",
+      "newyear": "继续烟花"
+    }
   },
   "grid": {
     "about_title": "关于我",

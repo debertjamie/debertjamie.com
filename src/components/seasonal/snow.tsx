@@ -33,9 +33,14 @@ function makeSprite(rgb: string): HTMLCanvasElement {
   return sprite;
 }
 
-export default function Snow() {
+export default function Snow({ paused }: { paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduced = usePrefersReducedMotion();
+  // A ref, so pausing freezes the scene instead of restarting it.
+  const pausedRef = useRef(paused);
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,7 +100,7 @@ export default function Snow() {
     let visible = true;
 
     const tick = (time: number) => {
-      const dt = Math.min((time - last) / 1000, 0.05);
+      const dt = pausedRef.current ? 0 : Math.min((time - last) / 1000, 0.05);
       last = time;
       for (const f of flakes) {
         const r = radius(f) * 2;
