@@ -4,6 +4,7 @@
   "main": "custom-worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
+  "keep_names": false,
   "durable_objects": {
     "bindings": [
       { "name": "VISITOR_COUNTER", "class_name": "VisitorCounter" }
