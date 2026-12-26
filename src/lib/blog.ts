@@ -71,6 +71,8 @@ export function formatDate(date: string, locale: string = "en-GB") {
     year: "numeric",
     month: "long",
     day: "numeric",
+    // Fixed zone so the server (UTC) and every browser show the same day.
+    timeZone: "Asia/Jakarta",
   };
 
   const targetLocale = locale === "en-US" ? "en-GB" : locale;
