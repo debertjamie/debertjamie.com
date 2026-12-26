@@ -15,6 +15,9 @@ if (
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
+  redirects: () => [
+    { source: "/rss.xml", destination: "/feed.xml", permanent: true },
+  ],
   images: {
     // Custom loader bypasses the in-Worker /_next/image optimizer on Cloudflare.
     // Images are resized by their origin CDN (Sanity, Unsplash) or served
