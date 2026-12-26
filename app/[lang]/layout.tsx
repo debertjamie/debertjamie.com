@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
 import { SN_Pro, Noto_Sans_SC } from "next/font/google";
 import { I18nProvider } from "next-i18next/client";
 import { getResources, getT } from "@/src/lib/i18n-server";
@@ -94,6 +95,9 @@ export default async function RootLayout({
   params,
 }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
+  // proxy.ts skips paths with a dot, so /foo.xml lands here as a language.
+  if (!i18nConfig.supportedLngs.includes(lang)) notFound();
+
   const { i18n } = await getT();
   const resources = getResources(i18n);
 
