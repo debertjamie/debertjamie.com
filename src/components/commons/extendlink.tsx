@@ -44,7 +44,9 @@ function LocalizedLink({ href, ...rest }: ComponentProps<typeof Link>) {
   return <Link href={localized} {...rest} />;
 }
 
-export function ExtendedLink(props: ComponentProps<typeof Link>) {
+export function ExtendedLink({ href: rawHref, ...others }: ComponentProps<typeof Link>) {
+    // CMS links can carry stray spaces, which would match neither branch below.
+    const props = { ...others, href: typeof rawHref === "string" ? rawHref.trim() : rawHref };
     if(isExternal(props.href)) {
         const { href, ...rest } = props;
         return <Link href={href} {...href.toString().startsWith("http") && { target: "_blank", rel: "noopener noreferrer" }} {...rest} />
