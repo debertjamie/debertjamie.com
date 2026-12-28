@@ -24,7 +24,8 @@ async function load<Data>(query: string, tag: string): Promise<Data | null> {
 
 export function Hero({ t }: { t: T }) {
   return (
-    <section className="flex min-h-[52svh] flex-col items-start justify-center md:min-h-[min(66svh,620px)]">
+    // On phones it fills the first screen: what is left after the header (76px) and the page's top padding and gap.
+    <section className="flex min-h-[calc(100svh-76px-clamp(28px,6vh,64px)-clamp(88px,17vh,176px))] flex-col items-start justify-center md:min-h-[min(66svh,620px)]">
       <h1 className="text-[clamp(3rem,11.4vw,10.25rem)] leading-[0.94] font-semibold tracking-[-0.05em] break-keep [:lang(zh)_&]:text-[clamp(1.75rem,9.4vw,8.4rem)] [:lang(zh)_&]:leading-[1.04]">
         {t("hero.name")}
       </h1>
@@ -130,7 +131,7 @@ export function Photo({ t }: { t: T }) {
         src="/assets/home/baicheng.webp"
         alt={t("photo.alt")}
         caption={t("photo.caption")}
-        className="max-w-62.5 rotate-3 max-md:ml-2 md:max-w-none"
+        className="mx-auto w-full max-w-62.5 rotate-3 md:max-w-none"
         photoClass="aspect-[1/1.04] object-[60%_62%]"
       />
     </section>

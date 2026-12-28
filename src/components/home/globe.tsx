@@ -89,7 +89,7 @@ export function Globe() {
   };
 
   return (
-    <div className="relative aspect-square w-full max-w-70 md:max-w-none">
+    <div className="relative mx-auto aspect-square w-full max-w-70 md:max-w-none">
       {/* touch-pan-y: a finger can still scroll the page past the globe. */}
       <canvas
         ref={canvas}

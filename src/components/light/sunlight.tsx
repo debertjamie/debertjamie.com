@@ -73,10 +73,10 @@ function paintColours(at: number) {
 
 // The wall with a window cut out: two columns, three rows, slanted by the hour.
 // Drawn at quarter size with a 60px margin, to match .sunlight svg.
-function windowPath(at: number, x: number) {
+function windowPath(at: number, x: number, { clientWidth, clientHeight }: Element) {
   const hour = at < FIRST ? LAST : Math.min(LAST, at);
-  const width = (window.innerWidth + 120) / 4;
-  const height = (window.innerHeight + 120) / 4;
+  const width = (clientWidth + 120) / 4;
+  const height = (clientHeight + 120) / 4;
   const angle = clamp((hour - 12) / 6.5, -1, 1);
   const w = Math.min(width * 0.86, Math.max(width * 0.56, 108));
   const h = height * 0.94;
@@ -118,7 +118,7 @@ export function Sunlight() {
 
     function paint() {
       paintColours(now.hour);
-      shade.current?.setAttribute("d", windowPath(now.hour, now.x));
+      if (root.current) shade.current?.setAttribute("d", windowPath(now.hour, now.x, root.current));
     }
 
     function glide(time: number) {

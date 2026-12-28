@@ -82,7 +82,9 @@
 /* The light, back to front: sunlit pane, two leaf shadows, then the wall again with a soft-edged window cut out. */
 .sunlight {
     position: fixed;
-    inset: 0;
+    inset: 0 0 auto;
+    /* Always the full screen, so it keeps its size when a phone's address bar hides or shows. */
+    height: 100lvh;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
