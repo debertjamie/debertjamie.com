@@ -116,6 +116,8 @@ export default async function RootLayout({
             defaultNS={i18nConfig.defaultNS}
             fallbackLng={i18nConfig.fallbackLng}
           >
+            {/* Lets feed readers find the feed from any page. React moves it to <head>. */}
+            <link rel="alternate" type="application/rss+xml" title="Debert Jamie" href="/feed.xml" />
             <Sunlight />
             <Header />
             <div className="mx-auto w-full max-w-306 flex-1">

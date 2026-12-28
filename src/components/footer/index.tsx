@@ -22,6 +22,10 @@ export function Footer({ copyrightYear }: { copyrightYear: number }) {
           <p className="mr-auto">&#169; {copyrightYear} Debert Jamie Chanderson</p>
           <VisitorCount />
           <LeavesSwitch />
+          {/* A plain link: the feed has no language prefix and isn't a page. */}
+          <a href="/feed.xml" type="application/rss+xml" className={linkClass}>
+            RSS
+          </a>
           <Link href="/privacy" className={linkClass}>
             {t("privacy")}
           </Link>
