@@ -3,6 +3,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { REDUCED_MOTION_QUERY } from "@/src/hooks/useReducedMotion";
 import { useLeavesMoving } from "./leaves";
+import { useSeason } from "./use-season";
 
 type Light = {
   /** Hour of the day, or null to follow the time in Jakarta. */
@@ -17,6 +18,8 @@ type Light = {
 
 // Every page has its own light.
 const HOME: Light = { hour: 8, x: 0.62, leaves: 1, edge: 5 };
+// New Year's fireworks need an evening.
+const NEW_YEAR: Light = { ...HOME, hour: 19.5 };
 const OTHER: Light = { hour: 10, x: 0.9, leaves: 0.6, edge: 10 };
 const PAGES: Record<string, Light> = {
   about: { hour: 9.5, x: 0.8, leaves: 0.9, edge: 6 },
@@ -98,7 +101,9 @@ function windowPath(at: number, x: number) {
 
 export function Sunlight() {
   const page = usePathname().split("/")[2] ?? "";
-  const light = page ? (PAGES[page] ?? OTHER) : HOME;
+  const today = useSeason();
+  const season = page ? null : today;
+  const light = page ? (PAGES[page] ?? OTHER) : season === "newyear" ? NEW_YEAR : HOME;
   const moving = useLeavesMoving();
   const root = useRef<HTMLDivElement>(null);
   const shade = useRef<SVGPathElement>(null);
@@ -153,12 +158,15 @@ export function Sunlight() {
       ref={root}
       className="sunlight"
       aria-hidden
-      data-sky={page ? undefined : ""}
+      data-sky={page ? undefined : (season ?? "morning")}
       data-still={moving ? undefined : ""}
       style={{ "--leaves": light.leaves, "--edge": `${light.edge}px` } as CSSProperties}
     >
+      {/* The season happens outside. It sits behind the wall, so it only shows through the window. */}
+      {season === "newyear" && [1, 2, 3, 4].map((n) => <b key={n} className="firework" />)}
       <i className="far" />
       <i className="near" />
+      {season === "christmas" && [1, 2, 3].map((n) => <b key={n} className="snow" />)}
       <svg>
         <path ref={shade} fillRule="evenodd" />
       </svg>

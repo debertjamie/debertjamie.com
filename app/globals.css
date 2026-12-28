@@ -8,7 +8,7 @@
    ink/soft: main text / quieter text
    leaf:     green, for actions, links and focus. leaf-ink is text on green
    marigold: the sun. Marks the current page and what is live; too light for text
-   Canvas and WebGL can't read these: also update home/globe.tsx and seasonal/fireworks.tsx. */
+   WebGL can't read these: also update home/globe.tsx. */
 @theme {
     --font-sans: var(--font-instrument), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 
@@ -91,14 +91,40 @@
 }
 
 /* Home: a morning sky, from warm horizon to clear blue. */
-.sunlight[data-sky] {
+.sunlight[data-sky="morning"] {
     --sky-low: #ffc09a;
     --sky-high: #bfe0ec;
 }
 
-.dark .sunlight[data-sky] {
+.dark .sunlight[data-sky="morning"] {
     --sky-low: #6b4838;
     --sky-high: #2f5670;
+}
+
+/* Christmas: a cold sky, so the snow stands out. */
+.sunlight[data-sky="christmas"] {
+    --sky-low: #dfe3ec;
+    --sun: #bcd6e2;
+    --sky-high: #a9c9de;
+}
+
+.dark .sunlight[data-sky="christmas"] {
+    --sky-low: #2b3641;
+    --sun: #213b49;
+    --sky-high: #1e3650;
+}
+
+/* New Year: an evening sky for the fireworks. */
+.sunlight[data-sky="newyear"] {
+    --sky-low: #f3c3a6;
+    --sun: #cfd0ee;
+    --sky-high: #a9c0e6;
+}
+
+.dark .sunlight[data-sky="newyear"] {
+    --sky-low: #442d3c;
+    --sun: #262f52;
+    --sky-high: #1b2849;
 }
 
 .sunlight i {
@@ -138,7 +164,126 @@
     opacity: calc(0.5 * var(--leaves));
 }
 
-.sunlight[data-still] i {
+/* Snow falls past the window. Each layer is one tile of flakes that moves down
+   by exactly its own height, so the loop has no visible seam. */
+.snow {
+    --flake: #fff;
+    position: absolute;
+    inset: calc(var(--tile) * -1) -40px 0;
+    opacity: var(--depth);
+    background-image:
+        radial-gradient(circle at 12% 13%, var(--flake) calc(var(--r) * 0.35), transparent var(--r)),
+        radial-gradient(circle at 61% 21%, var(--flake) calc(var(--r) * 0.2), transparent calc(var(--r) * 0.7)),
+        radial-gradient(circle at 88% 42%, var(--flake) calc(var(--r) * 0.3), transparent calc(var(--r) * 0.9)),
+        radial-gradient(circle at 39% 49%, var(--flake) calc(var(--r) * 0.15), transparent calc(var(--r) * 0.55)),
+        radial-gradient(circle at 19% 78%, var(--flake) calc(var(--r) * 0.2), transparent calc(var(--r) * 0.75)),
+        radial-gradient(circle at 72% 86%, var(--flake) calc(var(--r) * 0.35), transparent var(--r));
+    background-size: var(--wide) var(--tile);
+    animation: snow-fall linear infinite, snow-drift ease-in-out infinite alternate;
+}
+
+.snow:nth-of-type(1) {
+    --wide: 317px;
+    --tile: 433px;
+    --r: 6px;
+    --depth: 0.75;
+    animation-duration: 26s, 6s;
+}
+
+.snow:nth-of-type(2) {
+    --wide: 523px;
+    --tile: 619px;
+    --r: 11px;
+    --depth: 0.8;
+    animation-duration: 25s, 7.5s;
+}
+
+.snow:nth-of-type(3) {
+    --wide: 941px;
+    --tile: 877px;
+    --r: 21px;
+    --depth: 0.7;
+    animation-duration: 24s, 9s;
+}
+
+/* Dark theme: kept dim, because light text sits on top (4.5:1 at the brightest point). */
+.dark .snow {
+    --flake: #557284;
+    opacity: 1;
+}
+
+/* Fireworks open far away: a ring of trails with a smaller one inside. */
+.firework {
+    --size: 58vmin;
+    --step: 10deg;
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2);
+    filter: blur(1.5px);
+    animation: firework 9s cubic-bezier(0.1, 0.7, 0.3, 1) infinite backwards;
+}
+
+.firework::before,
+.firework::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(var(--glow) 0 0.7deg, transparent 1.8deg calc(var(--step) - 1.1deg), var(--glow) var(--step));
+    mask: radial-gradient(closest-side, transparent 22%, #0005 45%, #000 84%, transparent 97%);
+}
+
+.firework::after {
+    --step: 15deg;
+    inset: 24%;
+    rotate: 4deg;
+    background-color: color-mix(in srgb, var(--glow) 22%, transparent);
+}
+
+.firework:nth-of-type(1) {
+    --glow: #d97a00;
+    left: 72%;
+    top: 26%;
+}
+
+.firework:nth-of-type(2) {
+    --glow: #c13a62;
+    --size: 42vmin;
+    left: 46%;
+    top: 40%;
+    animation-delay: 2.4s;
+}
+
+.firework:nth-of-type(3) {
+    --glow: #1d7a47;
+    --size: 50vmin;
+    left: 80%;
+    top: 58%;
+    animation-delay: 4.6s;
+}
+
+.firework:nth-of-type(4) {
+    --glow: #d97a00;
+    --size: 36vmin;
+    left: 56%;
+    top: 74%;
+    animation-delay: 6.7s;
+}
+
+/* Dim for the same reason as the snow. */
+.dark .firework:nth-of-type(odd) {
+    --glow: #9a6212;
+}
+
+.dark .firework:nth-of-type(2) {
+    --glow: #ab4a66;
+}
+
+.dark .firework:nth-of-type(3) {
+    --glow: #2f7f50;
+}
+
+.sunlight[data-still] :is(i, b) {
     animation-play-state: paused;
 }
 
@@ -185,6 +330,43 @@
     }
 }
 
+@keyframes snow-fall {
+    to {
+        translate: 0 var(--tile);
+    }
+}
+
+@keyframes snow-drift {
+    from {
+        transform: translateX(-18px);
+    }
+
+    to {
+        transform: translateX(18px);
+    }
+}
+
+@keyframes firework {
+    0% {
+        opacity: 0;
+        scale: 0.15;
+    }
+
+    12% {
+        opacity: 1;
+    }
+
+    30% {
+        opacity: 0.9;
+    }
+
+    55%,
+    100% {
+        opacity: 0;
+        scale: 1.1;
+    }
+}
+
 @keyframes sway-turn {
     from {
         rotate: calc(var(--turn) * -1);
@@ -200,9 +382,21 @@
         transition: none;
     }
 
-    .sunlight i {
+    .sunlight :is(i, b) {
         animation: none;
     }
+}
+
+/* The one big dark surface: leaf shadow on deep green, cut like a leaf. */
+.leaf-panel {
+    --color-ink: #f0f7ee;
+    --color-leaf: #b6eac7;
+    color: var(--color-ink);
+    border-radius: 32px clamp(96px, 15vw, 216px);
+    background:
+        linear-gradient(108deg, #1c5c3673 8%, #15472a73 52%, #0c301973),
+        url("/assets/light/near.webp") center / cover,
+        linear-gradient(108deg, #1c5c36 8%, #15472a 52%, #0c3019);
 }
 
 @keyframes shimmer {

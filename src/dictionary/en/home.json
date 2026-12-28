@@ -1,39 +1,37 @@
 {
   "hero": {
-    "name": {
-      "first": "Debert Jamie",
-      "last": "Chanderson"
-    },
+    "name": "Debert Jamie Chanderson",
     "tagline": "Building things that matter, one commit at a time.",
-    "cta_projects": "View Projects",
-    "cta_blog": "Read Blog",
-    "scroll_hint": "Scroll down",
-    "pause": {
-      "christmas": "Pause snow",
-      "newyear": "Pause fireworks"
-    },
-    "resume": {
-      "christmas": "Resume snow",
-      "newyear": "Resume fireworks"
-    }
+    "about": "More about me",
+    "contact": "Get in touch"
   },
-  "grid": {
-    "about_title": "A little about me",
-    "about_desc": "Undergraduate student focused on software engineering and machine learning. Designing web applications and data pipelines, while exploring the world of AI and deep learning. Passionate about technology, problem-solving, and continuous learning.",
-    "links": {
-      "about": "Read More About Me",
-      "now": "Currently Focusing On",
-      "blog": "My Writings",
-      "projects": "View My Projects"
-    },
-    "gallery_title": "Photography",
-    "gallery_desc": "A collection of my photos I took, capturing moments and stories through my eyes.",
-    "projects_desc": "Things I have built, from web applications to data pipelines.",
-    "globe_name": "Location",
-    "globe_loc": "Yogyakarta",
-    "recent_posts_title": "Recent Posts",
-    "recent_posts_empty": "No posts yet",
-    "contact_title": "Get in touch",
-    "contact_desc": "Open to collaborations, questions, and conversations."
+  "now": {
+    "time": "{{time}} in Yogyakarta",
+    "globe": "A globe with Yogyakarta marked on it",
+    "place": "Yogyakarta",
+    "fallback": "What I'm focusing on these days.",
+    "link": "What I'm doing now"
+  },
+  "post": {
+    "label": "Latest post, {{date}}",
+    "empty": "No posts yet",
+    "link": "See all posts"
+  },
+  "project": {
+    "label": "From my projects",
+    "description": "An air quality tracker and forecast tool for the general public in Indonesia.",
+    "open": "Open AtmoGuard",
+    "link": "See all projects"
+  },
+  "photo": {
+    "title": "Photos",
+    "description": "Moments and stories through my eyes.",
+    "alt": "Sunset over a crowded beach with three sail-shaped towers",
+    "caption": "Sunset in Baicheng beach, Xiamen",
+    "link": "See my photos"
+  },
+  "friends": {
+    "title": "Many friends make life more colourful!",
+    "link": "Meet all my friends"
   }
 }

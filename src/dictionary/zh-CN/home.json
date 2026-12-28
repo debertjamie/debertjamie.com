@@ -1,39 +1,37 @@
 {
   "hero": {
-    "name": {
-      "first": "Debert Jamie",
-      "last": "Chanderson 陈宥维"
-    },
+    "name": "Debert Jamie Chanderson 陈宥维",
     "tagline": "一次提交，构建有意义的事物。",
-    "cta_projects": "查看项目",
-    "cta_blog": "阅读博客",
-    "scroll_hint": "向下滚动",
-    "pause": {
-      "christmas": "暂停飘雪",
-      "newyear": "暂停烟花"
-    },
-    "resume": {
-      "christmas": "继续飘雪",
-      "newyear": "继续烟花"
-    }
+    "about": "更多关于我",
+    "contact": "联系我"
   },
-  "grid": {
-    "about_title": "关于我",
-    "about_desc": "大三本科生，专注于软件工程和机器学习。设计网络应用和数据管道，同时探索人工智能和深度学习的世界。热爱技术、解决问题和持续学习。",
-    "links": {
-      "about": "更多关于我",
-      "now": "目前在关注的内容",
-      "blog": "我的博客",
-      "projects": "我的项目"
-    },
-    "gallery_title": "摄影",
-    "gallery_desc": "我拍摄的照片集合，通过我的眼睛捕捉瞬间和故事。",
-    "projects_desc": "我做过的东西，从网络应用到数据管道。",
-    "globe_name": "位置",
-    "globe_loc": "日惹",
-    "recent_posts_title": "最新文章",
-    "recent_posts_empty": "暂无文章",
-    "contact_title": "联系我",
-    "contact_desc": "欢迎合作、提问或聊聊想法。"
+  "now": {
+    "time": "日惹时间 {{time}}",
+    "globe": "标出日惹的地球仪",
+    "place": "日惹",
+    "fallback": "我最近在关注的内容。",
+    "link": "我最近在做什么"
+  },
+  "post": {
+    "label": "最新文章，{{date}}",
+    "empty": "暂无文章",
+    "link": "查看全部文章"
+  },
+  "project": {
+    "label": "我的项目",
+    "description": "面向印尼公众的空气质量追踪与预测工具。",
+    "open": "打开 AtmoGuard",
+    "link": "查看全部项目"
+  },
+  "photo": {
+    "title": "摄影",
+    "description": "通过我的眼睛捕捉瞬间和故事。",
+    "alt": "日落时分人潮涌动的沙滩，远处是三座帆形高楼",
+    "caption": "厦门白城沙滩的日落",
+    "link": "看看我的照片"
+  },
+  "friends": {
+    "title": "许多朋友让生活更加多彩！",
+    "link": "认识我的朋友们"
   }
 }

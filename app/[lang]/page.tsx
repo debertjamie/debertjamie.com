@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { getT } from "@/src/lib/i18n-server";
 import { alternates } from "@/src/lib/seo";
-import { Hero } from "@/src/components/home/hero";
-import { Grid } from "@/src/components/home/grid";
+import { Friends, Hero, LatestPost, Now, Photo, Project } from "@/src/components/home/sections";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
@@ -14,9 +13,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { t } = await getT("home", { lng: lang });
 
   return (
-    <main className="flex flex-col">
-      <Hero />
-      <Grid t={t} locale={lang} />
+    <main className="flex flex-col gap-[clamp(88px,17vh,176px)] px-4 pt-[clamp(28px,6vh,64px)] pb-[clamp(88px,17vh,176px)] sm:px-8">
+      <Hero t={t} />
+      <Now t={t} />
+      <LatestPost t={t} locale={lang} />
+      <Project t={t} />
+      <Photo t={t} />
+      <Friends t={t} />
     </main>
   );
 }
