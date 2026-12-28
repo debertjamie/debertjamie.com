@@ -1,54 +1,61 @@
 import { type TFunction } from "i18next";
 import { getAQI } from "@/src/lib/aqi";
 
-// Standard AQI band colors: they encode the reading, so they stay as-is.
-const bandColor: Record<string, string> = {
-  good: "bg-green-500",
-  moderate: "bg-yellow-400",
-  sensitive: "bg-orange-500",
-  unhealthy: "bg-red-500",
-  very_unhealthy: "bg-purple-500",
-  hazardous: "bg-rose-900",
-};
+// The standard colours for each level, so they stay as they are. `to` is where a level ends.
+const levels = [
+  { id: "good", to: 50, colour: "#22c55e" },
+  { id: "moderate", to: 100, colour: "#facc15" },
+  { id: "sensitive", to: 150, colour: "#f97316" },
+  { id: "unhealthy", to: 200, colour: "#ef4444" },
+  { id: "very_unhealthy", to: 300, colour: "#a855f7" },
+  { id: "hazardous", to: 500, colour: "#881337" },
+] as const;
 
-export async function AQI({
-  t,
-  lang,
-}: {
-  t: TFunction<"about", undefined>;
-  lang: string;
-}) {
-  const data = await getAQI().catch(() => ({ status: "fail" as const }));
-  const locale = lang === "en" ? "en-GB" : lang;
+// Every level is equally wide on the scale, whatever its range.
+function place(aqi: number) {
+  const i = Math.max(0, levels.findIndex((level) => aqi <= level.to));
+  const from = levels[i - 1]?.to ?? 0;
+  const part = aqi > 500 ? levels.length : i + (aqi - from) / (levels[i].to - from);
+  return (part / levels.length) * 100;
+}
+
+export async function AQI({ t, lang }: { t: TFunction<"about", undefined>; lang: string }) {
+  const reading = await getAQI().catch(() => null);
+
+  if (reading?.status !== "success") {
+    return (
+      <div>
+        <p className="text-[1.0625rem]">{t("stats.aqi.header")}</p>
+        <p className="mt-2 text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-[-0.022em]">{t("stats.aqi.unknown")}</p>
+      </div>
+    );
+  }
+
+  const { classification, current } = reading.data;
+  const { aqius, ts } = current.pollution;
+  const time = new Date(ts).toLocaleString(lang === "en" ? "en-GB" : lang, {
+    timeZone: "Asia/Jakarta",
+    month: "long",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
   return (
-    <div className="h-full min-h-56 rounded-3xl border border-mist-300 p-6 flex flex-col gap-4">
-      <p className="text-base font-medium text-mist-600">{t("stats.aqi.header")}</p>
-      {data.status === "success" ? (
-        <>
-          <p className="text-7xl font-semibold tracking-tight tabular-nums">
-            {data.data.current.pollution.aqius}
-          </p>
-          <p className="flex items-center gap-2 text-lg font-medium">
-            <span
-              className={`size-3 rounded-full ${bandColor[data.data.classification]}`}
-              aria-hidden
-            />
-            {t(`stats.aqi.classification.${data.data.classification}`)}
-          </p>
-          <p className="mt-auto text-sm text-mist-600">
-            {t("stats.aqi.updated")}:{" "}
-            {new Date(data.data.current.pollution.ts).toLocaleString(locale, {
-              month: "long",
-              day: "numeric",
-              hour: "numeric",
-              minute: "2-digit",
-            })}
-          </p>
-        </>
-      ) : (
-        <p className="text-3xl font-semibold text-mist-600">{t("stats.aqi.unknown")}</p>
-      )}
+    <div>
+      <p className="text-[1.0625rem]">{t("stats.aqi.header")}</p>
+      <p className="text-[clamp(4.25rem,8vw,7.25rem)] leading-none font-semibold tracking-[-0.045em]">{aqius}</p>
+      <p className="mt-1 text-[1.3125rem] font-semibold">{t(`stats.aqi.classification.${classification}`)}</p>
+      <div className="relative mt-4.5 mb-3.5 flex gap-0.5" aria-hidden>
+        {levels.map((level) => (
+          <span key={level.id} className="h-2 flex-1 first:rounded-l last-of-type:rounded-r" style={{ background: level.colour }} />
+        ))}
+        <b
+          className="absolute -top-1.5 -ml-2.5 size-5 rounded-full border-3 border-wall bg-ink"
+          style={{ left: `${place(aqius)}%` }}
+        />
+      </div>
+      <p className="text-[1.0625rem]">{t("stats.aqi.updated", { time })}</p>
     </div>
   );
 }

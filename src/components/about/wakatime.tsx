@@ -1,34 +1,29 @@
 import { type TFunction } from "i18next";
 import { getWakatimeData } from "@/src/lib/wakatime";
 
-// Ranked bars instead of a colored tile mosaic: length is the information,
-// so one neutral color is enough. The top language gets the accent.
+// Ranked bars: length is the information, so one colour is enough and the top language gets the green.
 export async function Wakatime({ t }: { t: TFunction<"about", undefined> }) {
   const data = await getWakatimeData().catch(() => null);
   const languages = (data?.languages ?? []).filter((l) => l.total_seconds > 0).slice(0, 8);
   const max = languages[0]?.total_seconds ?? 1;
 
   return (
-    <div className="rounded-3xl border border-mist-300 p-6 flex flex-col gap-6">
-      <p className="text-base font-medium text-mist-600">{t("stats.wakatime.languages")}</p>
+    <div>
+      <h3 className="text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-[-0.022em]">{t("stats.wakatime.languages")}</h3>
       {languages.length === 0 ? (
-        <p className="text-lg">{t("stats.wakatime.empty")}</p>
+        <p className="mt-2">{t("stats.wakatime.empty")}</p>
       ) : (
-        <ol className="flex flex-col gap-4">
-          {languages.map((lang, i) => (
-            <li
-              key={lang.name}
-              className="grid grid-cols-[minmax(0,7rem)_1fr_auto] sm:grid-cols-[10rem_1fr_6rem] items-center gap-4"
-            >
-              <span className="truncate text-base font-medium">{lang.name}</span>
-              <span className="h-3 rounded-full bg-mist-200 overflow-hidden">
+        <ol className="mt-5 grid gap-3.5 font-semibold">
+          {languages.map((language, i) => (
+            <li key={language.name} className="grid grid-cols-[98px_minmax(0,1fr)] items-center gap-2.5 md:grid-cols-[140px_minmax(0,1fr)] md:gap-4">
+              <span className="wrap-anywhere">{language.name}</span>
+              {/* The longest bar leaves 100px for its number. */}
+              <span className="flex items-center gap-3 whitespace-nowrap tabular-nums">
                 <span
-                  className={`block h-full rounded-full ${i === 0 ? "bg-accent-mark" : "bg-mist-500"}`}
-                  style={{ width: `${Math.max((lang.total_seconds / max) * 100, 2)}%` }}
+                  className={`h-4 shrink-0 rounded-r ${i === 0 ? "bg-leaf" : "bg-[#6f8a78]"}`}
+                  style={{ width: `calc((100% - 100px) * ${(language.total_seconds / max).toFixed(3)})` }}
                 />
-              </span>
-              <span className="text-right text-base tabular-nums text-mist-700">
-                {(lang.total_seconds / 3600).toFixed(1)}h
+                {t("stats.wakatime.hours", { hours: (language.total_seconds / 3600).toFixed(1) })}
               </span>
             </li>
           ))}

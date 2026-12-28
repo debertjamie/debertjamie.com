@@ -1,63 +1,51 @@
 import { type TFunction } from "i18next";
-import { getContributions, type ContributionLevel } from "@/src/lib/github";
+import { getContributions } from "@/src/lib/github";
+import { Year } from "./year";
 
-const levelClass: Record<ContributionLevel, string> = {
-  NONE: "bg-mist-200",
-  FIRST_QUARTILE: "bg-accent-mark/30",
-  SECOND_QUARTILE: "bg-accent-mark/55",
-  THIRD_QUARTILE: "bg-accent-mark/80",
-  FOURTH_QUARTILE: "bg-accent-mark",
-};
-
-// One column per week, Sunday on top, like the calendar on a GitHub profile.
-export async function GitHub({
-  t,
-  lang,
-}: {
-  t: TFunction<"about", undefined>;
-  lang: string;
-}) {
+export async function GitHub({ t, lang }: { t: TFunction<"about", undefined>; lang: string }) {
   const data = await getContributions().catch(() => null);
+  if (!data) {
+    return (
+      <>
+        <h3 className="text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-[-0.022em]">{t("stats.github.title")}</h3>
+        <p className="mt-2">{t("stats.github.empty")}</p>
+      </>
+    );
+  }
+
+  const days = data.weeks.flatMap((week) => week.contributionDays);
   // Dates arrive as yyyy-mm-dd; read them as UTC so they never shift a day.
-  const formatDate = new Intl.DateTimeFormat(lang, {
-    dateStyle: "long",
-    timeZone: "UTC",
-  });
+  const month = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { month: "long", year: "numeric", timeZone: "UTC" });
+  const months = new Map<string, number>();
+  for (const day of days) {
+    const name = month.format(new Date(day.date));
+    months.set(name, (months.get(name) ?? 0) + day.contributionCount);
+  }
 
   return (
-    <div className="rounded-3xl border border-mist-300 p-6 flex flex-col gap-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-base font-medium text-mist-600">{t("stats.github.title")}</p>
-        {data && (
-          <p className="text-base tabular-nums text-mist-700">
-            {t("stats.github.total", { count: data.totalContributions })}
-          </p>
-        )}
-      </div>
-      {!data ? (
-        <p className="text-lg">{t("stats.github.empty")}</p>
-      ) : (
-        <div className="overflow-x-auto">
-          <div className="flex gap-1 w-max">
-            {data.weeks.map((week, i) => (
-              <div key={week.contributionDays[0]?.date ?? i} className="flex flex-col gap-1">
-                {/* The first week can start mid-week; pad it so rows stay aligned. */}
-                {i === 0 &&
-                  Array.from({ length: week.contributionDays[0]?.weekday ?? 0 }, (_, j) => (
-                    <span key={j} className="size-3" aria-hidden />
-                  ))}
-                {week.contributionDays.map((day) => (
-                  <span
-                    key={day.date}
-                    title={t("stats.github.day", { count: day.contributionCount, date: formatDate.format(new Date(day.date)) })}
-                    className={`size-3 rounded-sm ${levelClass[day.contributionLevel]}`}
-                  />
-                ))}
-              </div>
+    <>
+      <Year days={days.map((day) => ({ date: day.date, count: day.contributionCount, level: day.contributionLevel }))} offset={days[0]?.weekday ?? 0} total={data.totalContributions} lang={lang} />
+      <details className="mt-3.5">
+        <summary className="inline-flex min-h-11 list-none items-center font-semibold underline decoration-2 underline-offset-6 hover:text-leaf hover:decoration-4 active:opacity-70 [&::-webkit-details-marker]:hidden">
+          {t("stats.github.table")}
+        </summary>
+        <table className="tabular-nums">
+          <thead>
+            <tr>
+              <th scope="col" className="py-1 pr-8 text-left font-medium">{t("stats.github.month")}</th>
+              <th scope="col" className="py-1 text-right font-medium">{t("stats.github.count")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...months].map(([name, count]) => (
+              <tr key={name}>
+                <th scope="row" className="py-1 pr-8 text-left font-medium">{name}</th>
+                <td className="py-1 text-right">{count}</td>
+              </tr>
             ))}
-          </div>
-        </div>
-      )}
-    </div>
+          </tbody>
+        </table>
+      </details>
+    </>
   );
 }

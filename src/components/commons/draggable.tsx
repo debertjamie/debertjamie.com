@@ -61,6 +61,7 @@ export function Draggable({
     setDragDelta({ x: 0, y: 0 });
   }
 
+  // touch-pan-y: on phones a swipe up or down still scrolls the page, a sideways one picks the item up.
   return (
     <div
       {...rest}
@@ -68,7 +69,7 @@ export function Draggable({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`touch-none select-none cursor-grab active:cursor-grabbing ${isDragging ? "z-50" : ""} ${className}`}
+      className={`touch-pan-y select-none cursor-grab active:cursor-grabbing ${isDragging ? "z-50" : ""} ${className}`}
       style={{
         ...style,
         zIndex: isDragging ? 50 : baseZIndex,

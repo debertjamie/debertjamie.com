@@ -1,77 +1,54 @@
 import type { TFunction } from "i18next";
-import type { ReactNode } from "react";
-import { StackImage } from "../commons/stackimage";
+import { Draggable } from "../commons/draggable";
 import { ExtendedLink as Link } from "../commons/extendlink";
+import { primaryButton, textLink } from "../commons/link-styles";
+import { Print } from "../commons/print";
+import { Greeting } from "./greeting";
 
-const linkClass =
-  "py-2 underline decoration-mist-400 decoration-2 underline-offset-8 transition-colors hover:decoration-accent-text hover:text-mist-900";
-
-function TextLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className={linkClass}>
-      {children}
-    </Link>
-  );
-}
+const photos = [
+  { id: "sunrise", src: "/images/debert_4-640.webp", tilt: 5, place: "top-0 right-0" },
+  { id: "campus", src: "/images/debert_5-640.webp", tilt: -4, place: "bottom-0 left-0" },
+] as const;
 
 export function Intro({ t }: { t: TFunction<"about", undefined> }) {
   return (
-    <section className="grid gap-16 md:grid-cols-12 md:items-center px-4 sm:px-8 pt-16 pb-24 md:pt-24 md:pb-32">
-      <div className="md:col-span-7 flex flex-col gap-8">
-        <h1 className="flex flex-col gap-4 break-keep">
-          <span className="flex flex-col gap-1 text-xl sm:text-2xl font-medium text-mist-600">
-            <span>Ta̍k-ke-hó, tsin huann-hí kah lí si̍k-sāi!</span>
-            <span className="tracking-[0.25em]">大家好，真歡喜佮你熟似！</span>
-          </span>
-          <span className="text-[clamp(2.75rem,8vw,7rem)] font-semibold tracking-tighter leading-[0.95] text-balance">
-            {t("header.title")}
-          </span>
+    <section className="grid items-center gap-x-[clamp(32px,5vw,72px)] gap-y-12 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div>
+        <Greeting />
+        <h1 className="text-[clamp(2.875rem,7.2vw,6.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] text-balance break-keep">
+          {t("header.title")}
         </h1>
-        <p className="text-xl sm:text-2xl leading-snug text-mist-700 text-pretty max-w-2xl">
-          {t("header.description")}
-        </p>
-        <div className="flex flex-wrap gap-x-8 gap-y-2 text-lg font-medium">
-          <TextLink href="/now">{t("links.now")}</TextLink>
-          <TextLink href="/projects">{t("links.projects")}</TextLink>
-          <a
+        <p className="mt-5 max-w-[34em] text-[clamp(1.25rem,1.9vw,1.5rem)] leading-normal text-pretty">{t("header.description")}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-2.5">
+          <Link
             href="https://drive.google.com/file/d/1BFeDRuwmBnkxIqzXwUrP_6oYO_JO_izs/view?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
+            className={primaryButton}
           >
             {t("links.cv")}
-          </a>
+          </Link>
+          <Link href="/now" className={textLink}>
+            {t("links.now")}
+          </Link>
+          <Link href="/projects" className={textLink}>
+            {t("links.projects")}
+          </Link>
         </div>
       </div>
 
-      {/* Two printed photos you can push around, like on a desk. */}
-      <div className="md:col-span-5 flex justify-center">
-        <div className="relative w-62.5 h-100">
-          <StackImage
-            src="/images/debert_5-640.webp"
-            alt="Me in University of Indonesia"
-            initialRotation={-6}
-            initialX={-20}
-            initialY={0}
-            baseZIndex={1}
-            width={250}
-            height={333}
-            loading="eager"
-            className="left-0 top-0"
-          />
-          <StackImage
-            src="/images/debert_4-640.webp"
-            alt="Watching the sunrise"
-            initialRotation={5}
-            initialX={30}
-            initialY={60}
-            baseZIndex={2}
-            width={250}
-            height={333}
-            loading="eager"
-            className="left-0 top-0"
-          />
-        </div>
+      {/* Two prints you can push around, like on a desk. */}
+      <div className="relative isolate aspect-[1/1.18] w-full max-w-82 md:max-w-107 md:justify-self-end">
+        {photos.map((photo) => (
+          <Draggable key={photo.id} initialRotation={photo.tilt} className={`absolute w-3/5 ${photo.place}`}>
+            <Print
+              src={photo.src}
+              alt={t(`photos.${photo.id}`)}
+              small
+              eager
+              className="pointer-events-none"
+              photoClass="aspect-4/5 object-[50%_60%]"
+            />
+          </Draggable>
+        ))}
       </div>
     </section>
   );

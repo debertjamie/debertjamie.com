@@ -98,10 +98,10 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${instrumentSans.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} h-full overflow-x-hidden antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen text-lg flex flex-col">
+      <body className="min-h-screen overflow-x-clip text-lg flex flex-col">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

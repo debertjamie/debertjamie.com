@@ -130,7 +130,8 @@ export function Photo({ t }: { t: T }) {
         src="/assets/home/baicheng.webp"
         alt={t("photo.alt")}
         caption={t("photo.caption")}
-        className="max-w-62.5 max-md:ml-2 md:max-w-none"
+        className="max-w-62.5 rotate-3 max-md:ml-2 md:max-w-none"
+        photoClass="aspect-[1/1.04] object-[60%_62%]"
       />
     </section>
   );
