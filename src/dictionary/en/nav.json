@@ -9,5 +9,8 @@
   "now": "Now",
   "privacy": "Privacy Policy",
   "quote": "Great oaks from little acorns grow.",
-  "visitors": "{{formatted}} visitors"
+  "visitors": "{{formatted}} visitors",
+  "language": "Language",
+  "theme": "Toggle dark mode",
+  "leaves": { "pause": "Pause the leaves", "play": "Move the leaves" }
 }

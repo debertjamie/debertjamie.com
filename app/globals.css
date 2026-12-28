@@ -1,17 +1,63 @@
 @import "tailwindcss";
 
-/* Accent (oak green, from the motto in the footer). Canvas and WebGL can't read these: also update
-   home/globe.tsx (pin) and seasonal/fireworks.tsx.
-   accent:      solid surfaces (contact block, CTA hover)
-   accent-ink:  text placed on accent surfaces
-   accent-mark: small marks and charts (dots, globe pin); lighter in dark mode so it shows on near-black
-   accent-text: hover text and underlines; lighter in dark mode for AA contrast */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Oak light. The page is a wall in window light, with oak leaf shadows (the oak is from the footer motto).
+   wall:     page background; its shade follows the page's hour, set by components/light/sunlight.tsx
+   paper:    solid surfaces on the wall (fields, tiles)
+   ink/soft: main text / quieter text
+   leaf:     green, for actions, links and focus. leaf-ink is text on green
+   marigold: the sun. Marks the current page and what is live; too light for text
+   Canvas and WebGL can't read these: also update home/globe.tsx and seasonal/fireworks.tsx. */
 @theme {
-    --color-accent: oklch(45% 0.085 152);
-    --color-accent-hover: oklch(51% 0.095 152);
-    --color-accent-ink: oklch(97% 0.02 150);
-    --color-accent-mark: oklch(45% 0.085 152);
-    --color-accent-text: oklch(45% 0.085 152);
+    --font-sans: var(--font-instrument), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+
+    --color-wall: var(--wall);
+    --color-paper: #fbfcf8;
+    --color-ink: #0d1a12;
+    --color-soft: #26372c;
+    --color-line: #14231a38;
+    --color-leaf: #15472a;
+    --color-leaf-ink: #f5faf4;
+    --color-marigold: #e79c12;
+
+    /* Old names, pointed at the new palette until every page is redesigned. */
+    --color-mist-50: var(--wall);
+    --color-mist-100: var(--color-paper);
+    --color-mist-200: #dfe7da;
+    --color-mist-300: var(--color-line);
+    --color-mist-400: #14231a66;
+    --color-mist-500: #45564b;
+    --color-mist-600: var(--color-soft);
+    --color-mist-700: var(--color-soft);
+    --color-mist-800: var(--color-ink);
+    --color-mist-900: var(--color-ink);
+    --color-accent: #15472a;
+    --color-accent-hover: #1c5c36;
+    --color-accent-ink: #f5faf4;
+    --color-accent-mark: var(--color-leaf);
+    --color-accent-text: var(--color-leaf);
+}
+
+/* sunlight.tsx sets both themes' colours, so switching theme needs no script. */
+:root {
+    --wall: var(--wall-day, #eaf0e4);
+    --sun: var(--sun-day, #ffedae);
+}
+
+.dark {
+    --wall: var(--wall-night, #101815);
+    --sun: var(--sun-night, #3d5a4b);
+    --color-paper: #22302a;
+    --color-ink: #edf4ec;
+    --color-soft: #cddbd1;
+    --color-line: #edf4ec38;
+    --color-leaf: #b6eac7;
+    --color-leaf-ink: #0c1a12;
+    --color-marigold: #f3b63c;
+    --color-mist-200: #2b3a33;
+    --color-mist-400: #edf4ec66;
+    --color-mist-500: #a3b3a9;
 }
 
 * {
@@ -27,22 +73,136 @@
     font-weight: 700;
 }
 
-/* Dark mode overrides — Tailwind v4 reads @theme tokens from :root,
-   so we override the same custom properties inside .dark to flip all
-   mist-* utilities to their dark equivalents without touching any JSX. */
-.dark {
-    --color-mist-50: oklch(0.13 0.01 250);
-    --color-mist-100: oklch(0.18 0.01 250);
-    --color-mist-200: oklch(0.22 0.012 250);
-    --color-mist-300: oklch(0.28 0.012 250);
-    --color-mist-400: oklch(0.38 0.01 250);
-    --color-mist-500: oklch(0.55 0.01 250);
-    --color-mist-600: oklch(0.70 0.008 250);
-    --color-mist-700: oklch(0.80 0.006 250);
-    --color-mist-800: oklch(0.90 0.004 250);
-    --color-mist-900: oklch(0.97 0.003 250);
-    --color-accent-mark: oklch(77% 0.11 152);
-    --color-accent-text: oklch(77% 0.11 152);
+/* The light, back to front: sunlit pane, two leaf shadows, then the wall again with a soft-edged window cut out. */
+.sunlight {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(112deg, var(--sky-low, var(--sun)) 18%, var(--sun) 48%, var(--sky-high, var(--sun)) 84%);
+    /* The window's shape depends on the screen, so the light fades in once it is drawn. */
+    opacity: 0;
+    transition: opacity 0.8s;
+}
+
+.sunlight[data-ready] {
+    opacity: 1;
+}
+
+/* Home: a morning sky, from warm horizon to clear blue. */
+.sunlight[data-sky] {
+    --sky-low: #ffc09a;
+    --sky-high: #bfe0ec;
+}
+
+.dark .sunlight[data-sky] {
+    --sky-low: #6b4838;
+    --sky-high: #2f5670;
+}
+
+.sunlight i {
+    position: absolute;
+    inset: -14%;
+    background: center / cover no-repeat;
+    animation: sway-move ease-in-out infinite alternate, sway-turn ease-in-out infinite alternate;
+}
+
+.sunlight .near {
+    background-image: url("/assets/light/near-day.webp");
+    opacity: calc(0.6 * var(--leaves));
+    --move: 16px 9px;
+    --back: -16px -9px;
+    --turn: 1.1deg;
+    animation-duration: 7.5s, 8.5s;
+    animation-delay: -3.7s, -4.2s;
+}
+
+.sunlight .far {
+    background-image: url("/assets/light/far-day.webp");
+    opacity: calc(0.3 * var(--leaves));
+    --move: 22px -12px;
+    --back: -22px 12px;
+    --turn: 1.5deg;
+    animation-duration: 11.6s, 12.6s;
+    animation-delay: -5.8s, -6.3s;
+}
+
+.dark .sunlight .near {
+    background-image: url("/assets/light/near.webp");
+    opacity: calc(0.8 * var(--leaves));
+}
+
+.dark .sunlight .far {
+    background-image: url("/assets/light/far.webp");
+    opacity: calc(0.5 * var(--leaves));
+}
+
+.sunlight[data-still] i {
+    animation-play-state: paused;
+}
+
+/* Drawn and blurred at quarter size, then scaled up: one sixteenth of the pixels to blur. */
+.sunlight svg {
+    position: absolute;
+    left: -60px;
+    top: -60px;
+    width: calc((100% + 120px) / 4);
+    height: calc((100% + 120px) / 4);
+    transform: scale(4);
+    transform-origin: 0 0;
+    will-change: transform;
+    filter: blur(calc(var(--edge) / 4));
+    opacity: 0.93;
+    fill: var(--wall);
+}
+
+/* Light theme: more wall over the leaves where people read, on the left. */
+.sunlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--wall) 58%, transparent) 40%, color-mix(in srgb, var(--wall) 10%, transparent) 86%);
+}
+
+@media (max-width: 760px) {
+    .sunlight::after {
+        background: color-mix(in srgb, var(--wall) 52%, transparent);
+    }
+}
+
+.dark .sunlight::after {
+    content: none;
+}
+
+@keyframes sway-move {
+    from {
+        translate: var(--back);
+    }
+
+    to {
+        translate: var(--move);
+    }
+}
+
+@keyframes sway-turn {
+    from {
+        rotate: calc(var(--turn) * -1);
+    }
+
+    to {
+        rotate: var(--turn);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sunlight {
+        transition: none;
+    }
+
+    .sunlight i {
+        animation: none;
+    }
 }
 
 @keyframes shimmer {
@@ -60,11 +220,28 @@
 }
 
 @layer base {
+    body {
+        background: var(--wall);
+        color: var(--color-ink);
+        font-weight: 500;
+    }
+
+    .dark body {
+        font-weight: 400;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-leaf);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
     button:not(:disabled),
     [role="button"],
     summary {
         cursor: pointer;
     }
+
     button:disabled {
         cursor: not-allowed;
     }

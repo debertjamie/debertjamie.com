@@ -42,11 +42,5 @@ export function VisitorCount() {
 
   const formatted = new Intl.NumberFormat(i18n.language).format(count);
 
-  // Rendered inline after the Privacy link, separated by a thick middot
-  // (matching the date/read-time separator used on blog cards).
-  return (
-    <span className="before:content-['·'] before:font-extrabold before:text-xl before:leading-0 before:mx-2">
-      {t("visitors", { count, formatted })}
-    </span>
-  );
+  return <span>{t("visitors", { count, formatted })}</span>;
 }

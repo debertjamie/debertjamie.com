@@ -1,76 +1,41 @@
 "use client";
-import Link from "next/link";
-import { Check, ChevronDown, Languages } from "lucide-react";
-import { useParams, usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useParams, usePathname, useRouter } from "next/navigation";
+import { useT } from "next-i18next/client";
+import { ChevronDown } from "lucide-react";
 
-const locales = [
+// To add a language, add it here and everywhere else "zh-CN" appears in the code,
+// then add its dictionary.
+const LOCALES = [
   { code: "en", label: "English" },
   { code: "zh-CN", label: "简体中文" },
 ];
 
 export function LocaleSwitch() {
-  const [isOpen, setIsOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const { t } = useT("nav");
+  const router = useRouter();
   const pathname = usePathname();
-  const params = useParams();
-  const currentLang = params.lang as string;
+  const { lang } = useParams<{ lang: string }>();
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  function localizedPath(newLocale: string) {
-    if (!pathname) return "/";
-    const segments = pathname.split("/");
-    segments[1] = newLocale;
-    return segments.join("/");
+  function switchTo(code: string) {
+    const rest = pathname.split("/").slice(2).join("/");
+    router.push(rest ? `/${code}/${rest}` : `/${code}`);
   }
 
-  const currentLocaleLabel = locales.find((l) => l.code === currentLang)?.label;
-
   return (
-    <div className="relative flex w-40" ref={menuRef}>
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex cursor-pointer w-40 items-center justify-between gap-x-1 rounded-4xl border border-mist-500 px-3 py-1 z-50 bg-mist-50"
-        aria-expanded={isOpen}
+    <div className="relative">
+      <select
+        aria-label={t("language")}
+        value={lang}
+        onChange={(event) => switchTo(event.target.value)}
+        className="min-h-11 cursor-pointer appearance-none rounded-lg border-2 border-soft bg-paper py-1.5 pr-10 pl-3.5 font-semibold hover:border-leaf"
       >
-        <div className="flex items-center gap-x-1">
-          <Languages />
-          <span>{currentLocaleLabel}</span>
-        </div>
-        <ChevronDown className={`w-3 h-3 duration-300 ${isOpen && "rotate-180"}`} />
-      </button>
-      <div
-        aria-hidden={!isOpen}
-        className={`absolute flex flex-col w-full gap-y-2 bottom-full left-0 p-2 pb-5 rounded-t-md shadow-lg border border-mist-500 bg-mist-100 transition-all duration-300 ${isOpen ? "opacity-100 scale-100 translate-y-4" : "opacity-0 translate-y-6 pointer-events-none"}`}
-      >
-        {locales.map((locale) =>
-          locale.code === currentLang ? (
-            <span key={locale.code} className="flex items-center gap-x-1">
-              <span>{locale.label}</span>
-              <Check className="w-3 h-3" />
-            </span>
-          ) : (
-            <Link
-              key={locale.code}
-              href={localizedPath(locale.code)}
-              tabIndex={isOpen ? 0 : -1}
-              onClick={() => setIsOpen(false)}
-            >
-              {locale.label}
-            </Link>
-          ),
-        )}
-      </div>
+        {LOCALES.map(({ code, label }) => (
+          <option key={code} value={code} lang={code}>
+            {label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={18} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" aria-hidden />
     </div>
   );
 }

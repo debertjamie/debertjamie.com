@@ -9,5 +9,8 @@
   "photos": "摄影",
   "privacy": "隐私政策",
   "quote": "行远自迩，登高自卑。",
-  "visitors": "{{formatted}} 次访问"
+  "visitors": "{{formatted}} 次访问",
+  "language": "语言",
+  "theme": "切换深色模式",
+  "leaves": { "pause": "暂停树叶", "play": "让树叶摇曳" }
 }

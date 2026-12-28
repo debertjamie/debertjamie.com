@@ -1,25 +1,15 @@
 import { ExtendedLink as Link } from "../commons/extendlink";
 import { Navbar } from "./nav";
-import { HEADER_LINKS } from "../commons/constants";
-import { MobileNav } from "./mobilenav";
 import { DarkModeToggle } from "../commons/dark-mode-toggle";
 
 export function Header() {
   return (
-    <header
-      className="relative z-50 duration-300 py-2 px-4 flex items-center justify-between border-b border-mist-300"
-    >
-      <Link href="/" className="px-4 py-2">
-        <p className="text-xl font-bold select-none">
-          <span className="text-mist-500 tracking-tight">debert</span>
-          <span className="text-mist-800 tracking-tight">jamie</span>
-        </p>
+    <header className="relative z-50 mx-auto flex w-full max-w-306 items-center gap-x-6 max-lg:gap-x-4 px-4 py-4 sm:px-8">
+      <Link href="/" className="mr-auto flex min-h-11 items-center text-[1.375rem] font-semibold tracking-tight hover:text-leaf">
+        debertjamie
       </Link>
-      <div className="flex items-center gap-2">
-        <Navbar links={HEADER_LINKS} />
-        <DarkModeToggle />
-        <MobileNav links={HEADER_LINKS} />
-      </div>
+      <Navbar />
+      <DarkModeToggle />
     </header>
   );
 }
