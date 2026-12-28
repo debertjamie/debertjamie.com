@@ -6,8 +6,8 @@ import { Print } from "../commons/print";
 import { Greeting } from "./greeting";
 
 const photos = [
-  { id: "sunrise", src: "/images/debert_4-640.webp", tilt: 5, place: "top-0 right-0" },
-  { id: "campus", src: "/images/debert_5-640.webp", tilt: -4, place: "bottom-0 left-0" },
+  { id: "sunrise", src: "/images/debert_4-640.webp", tilt: 5, place: "top-0 right-0", crop: "object-[50%_60%]" },
+  { id: "bike", src: "/images/debert_6-640.webp", tilt: -4, place: "bottom-0 left-0", crop: "object-top" },
 ] as const;
 
 export function Intro({ t }: { t: TFunction<"about", undefined> }) {
@@ -45,7 +45,7 @@ export function Intro({ t }: { t: TFunction<"about", undefined> }) {
               small
               eager
               className="pointer-events-none"
-              photoClass="aspect-4/5 object-[50%_60%]"
+              photoClass={`aspect-4/5 ${photo.crop}`}
             />
           </Draggable>
         ))}
