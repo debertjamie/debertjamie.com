@@ -28,6 +28,12 @@
     "teaching": "I like to teach math topics like calculus and algebra. You can ask me math-related questions and I will answer them when I have time!",
     "music": "I like to listen to music while doing daily activities, from songs in the early 2000s to the latest songs. It helps me relax and clear my mind, although sometimes I get distracted and start humming along."
   },
+  "education": {
+    "title": "Education",
+    "school": "Universitas Gadjah Mada",
+    "period": "Jul 2024 - Present",
+    "degree": "Bachelor of Engineering in Information Engineering"
+  },
   "experience": {
     "title": "Experience and Extracurricular Activities",
     "items": {

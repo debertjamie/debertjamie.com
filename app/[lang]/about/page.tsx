@@ -2,6 +2,7 @@ import { alternates } from "@/src/lib/seo";
 import { getT } from "@/src/lib/i18n-server";
 import type { Metadata } from "next";
 import { Intro } from "@/src/components/about/intro";
+import { Education } from "@/src/components/about/education";
 import { Experience } from "@/src/components/about/experience";
 import { Contributions, Stats } from "@/src/components/about/stats";
 import { Stories } from "@/src/components/about/stories";
@@ -59,6 +60,7 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
     <main className="flex flex-col gap-[clamp(88px,17vh,176px)] px-4 pt-[clamp(28px,6vh,64px)] pb-[clamp(88px,17vh,176px)] sm:px-8">
       <Intro t={t} />
       <Stories />
+      <Education t={t} />
       <Experience t={t} />
       <Stats t={t} lang={lang} />
       <Contributions t={t} lang={lang} />
