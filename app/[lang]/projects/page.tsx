@@ -55,7 +55,7 @@ export default async function Projects({ params }: PageProps<"/[lang]/projects">
   const { t } = await getT("projects", { lng: lang });
 
   return (
-    <main className="flex flex-col pb-16">
+    <main className="flex flex-col pb-[clamp(88px,17vh,176px)]">
       <PageHeader title={t("hero.title")} description={t("hero.description")} />
       <ProjectList t={t} />
     </main>

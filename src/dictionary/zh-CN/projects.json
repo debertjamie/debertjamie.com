@@ -11,5 +11,6 @@
     "github": "仓库",
     "live": "在线演示"
   },
+  "latest": "最新项目，{{year}}",
   "notFound": "暂无项目。"
 }
