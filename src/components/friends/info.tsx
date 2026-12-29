@@ -8,7 +8,7 @@ export function Info({ t }: { t: TFunction<"friends", undefined> }) {
   const code = {
     language: "yaml",
     filename: t("info.self.title"),
-    code: "name: Debert\nlink: https://debertjamie.com/\ndesc: Great oaks from little acorns grow.\navatar: https://debertjamie.com/avatar.png",
+    code: `name: Debert\nlink: https://debertjamie.com/\ndesc: ${t("info.self.desc")}\navatar: https://debertjamie.com/avatar.png`,
   };
   const conditions = t("info.self.conditions", {
     returnObjects: true,
