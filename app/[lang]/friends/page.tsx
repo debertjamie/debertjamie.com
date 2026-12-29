@@ -3,7 +3,6 @@ import { getT } from "@/src/lib/i18n-server";
 import type { Metadata } from "next";
 import { Links } from "@/src/components/friends/links";
 import { Info } from "@/src/components/friends/info";
-import { Reveal } from "@/src/components/commons/reveal";
 import { PageHeader } from "@/src/components/commons/page-header";
 
 export async function generateMetadata({
@@ -57,14 +56,12 @@ export default async function Friends({ params }: PageProps<"/[lang]/friends">) 
   const { t } = await getT("friends", { lng: lang });
 
   return (
-    <main className="flex flex-col">
+    <main className="flex flex-col pb-[clamp(88px,17vh,176px)]">
       <PageHeader title={t("header.title")} description={t("header.description")} />
-      <Reveal>
-        <Links empty={t("empty")} />
-      </Reveal>
-      <Reveal>
-        <Info />
-      </Reveal>
+      <div className="flex flex-col gap-[clamp(56px,8vw,104px)] px-4 sm:px-8">
+        <Links t={t} />
+        <Info t={t} />
+      </div>
     </main>
   );
 }

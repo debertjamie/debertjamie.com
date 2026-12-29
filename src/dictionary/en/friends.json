@@ -8,6 +8,7 @@
     "description": "Many friends make life more colourful! You can open an issue on the GitHub repository to request a link exchange."
   },
   "empty": "No friends listed yet.",
+  "hint": "Light a window to meet a friend.",
   "info": {
     "cta": "Open an issue on GitHub",
     "title": "Let's be friends!",
