@@ -16,9 +16,13 @@ function subscribe(update: () => void) {
 }
 
 // The server's minute can differ from the browser's, so it sends dashes first.
+export function useTimeInYogyakarta() {
+  return useSyncExternalStore(subscribe, read, () => "--:--");
+}
+
 export function Clock() {
   const { t } = useT("home");
-  const time = useSyncExternalStore(subscribe, read, () => "--:--");
+  const time = useTimeInYogyakarta();
 
   return <p className="text-[clamp(1.25rem,1.9vw,1.5rem)] tabular-nums">{t("now.time", { time })}</p>;
 }

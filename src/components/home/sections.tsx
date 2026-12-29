@@ -1,3 +1,4 @@
+import type { QueryParams } from "@sanity/client";
 import type { TFunction } from "i18next";
 import { formatDate, toPlainText, type FriendType, type NowType, type PostType } from "@/src/lib/blog";
 import { sanityFetch } from "@/src/lib/sanity/client";
@@ -14,9 +15,9 @@ type T = TFunction<"home", undefined>;
 const body = "text-[clamp(1.1875rem,1.8vw,1.4375rem)] leading-normal text-pretty";
 
 // A section that can't load its content shows its title and link, not an error page.
-async function load<Data>(query: string, tag: string): Promise<Data | null> {
+async function load<Data>(query: string, tag: string, qParams?: QueryParams): Promise<Data | null> {
   try {
-    return await sanityFetch<Data>({ query, tags: [tag] });
+    return await sanityFetch<Data>({ query, qParams, tags: [tag] });
   } catch {
     return null;
   }
@@ -43,8 +44,8 @@ export function Hero({ t }: { t: T }) {
 }
 
 // The headline is the first line of the Now page, so updating that page updates this too.
-export async function Now({ t }: { t: T }) {
-  const now = await load<NowType>(nowQuery, "now");
+export async function Now({ t, locale }: { t: T; locale: string }) {
+  const now = await load<NowType>(nowQuery, "now", { lang: locale });
   const headline = now?.content.map((block) => toPlainText([block]).trim()).find(Boolean);
 
   return (
@@ -52,9 +53,8 @@ export async function Now({ t }: { t: T }) {
       <Globe />
       <div>
         <Clock />
-        {/* The Now page is written in English in both languages. */}
         <h2
-          lang={headline ? "en" : undefined}
+          lang={headline ? now?.lang : undefined}
           className="mt-4 mb-4 line-clamp-5 text-[clamp(1.875rem,3.9vw,3.25rem)] leading-[1.12] font-semibold tracking-[-0.022em] text-balance"
         >
           {headline ?? t("now.fallback")}

@@ -15,7 +15,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   return (
     <main className="flex flex-col gap-[clamp(88px,17vh,176px)] px-4 pt-[clamp(28px,6vh,64px)] pb-[clamp(88px,17vh,176px)] sm:px-8">
       <Hero t={t} />
-      <Now t={t} />
+      <Now t={t} locale={lang} />
       <LatestPost t={t} locale={lang} />
       <Project t={t} />
       <Photo t={t} />
