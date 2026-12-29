@@ -73,10 +73,9 @@ export default async function Blog({
   );
 
   return (
-    <main className="flex flex-col pb-16">
+    <main className="flex flex-col pb-[clamp(88px,17vh,176px)]">
       <PageHeader title={t("hero.title")} description={t("hero.description")} />
-      {/* Not wrapped in a reveal: a transformed parent would break the sticky tabs. */}
-      <div className="flex flex-col">
+      <div className="flex flex-col gap-[clamp(28px,4vw,48px)] px-4 sm:px-8">
         <Navbar activeTab={activeTab} />
         {activeTab === "posts" && <Posts t={t} locale={lang} />}
         {activeTab === "notes" && <Notes t={t} locale={lang} />}
