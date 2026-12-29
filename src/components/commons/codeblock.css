@@ -1,0 +1,55 @@
+/* Code in the site's own colours: leaf green, marigold, clay and window blue.
+   Each one is at least 4.5:1 on --color-paper. */
+.code-block {
+    --code-keyword: #1a6b3c;
+    --code-string: #855000;
+    --code-number: #a23b1e;
+    --code-function: #1f5a78;
+    --code-comment: #56655b;
+}
+
+.dark .code-block {
+    --code-keyword: #8fdcaa;
+    --code-string: #f3c76a;
+    --code-number: #f5a98a;
+    --code-function: #9fd0e8;
+    --code-comment: #a3b3a9;
+}
+
+.code-block pre {
+    font-family: Monaco, Consolas, "Andale Mono", "Ubuntu Mono", monospace;
+    line-height: 1.6;
+    tab-size: 4;
+}
+
+.code-block .token:is(.comment, .prolog, .doctype, .cdata) {
+    color: var(--code-comment);
+}
+
+.code-block .token:is(.punctuation, .operator, .entity) {
+    color: var(--color-soft);
+}
+
+.code-block .token:is(.keyword, .tag, .selector, .atrule, .important, .title, .inserted) {
+    color: var(--code-keyword);
+}
+
+.code-block .token:is(.string, .char, .attr-value, .regex, .url) {
+    color: var(--code-string);
+}
+
+.code-block .token:is(.number, .boolean, .constant, .symbol, .deleted) {
+    color: var(--code-number);
+}
+
+.code-block .token:is(.function, .class-name, .builtin, .property, .attr-name, .key) {
+    color: var(--code-function);
+}
+
+.code-block .token:is(.important, .bold, .title) {
+    font-weight: 600;
+}
+
+.code-block .token.italic {
+    font-style: italic;
+}

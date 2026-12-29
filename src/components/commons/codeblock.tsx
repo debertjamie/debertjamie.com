@@ -36,7 +36,7 @@ registerLanguage(graphql);
 registerLanguage(json);
 registerLanguage(ino);
 
-import 'prism-themes/themes/prism-lucario.css';
+import "./codeblock.css";
 
 type codeTypes = {
   value: {
@@ -48,16 +48,12 @@ type codeTypes = {
 
 export function CodeBlock({ value }: codeTypes) {
   return (
-    <div className="min-w-0 not-sm:max-w-[80vw] not-sm:mx-auto">
-      <div className="flex items-center justify-between bg-mist-200 border border-mist-500 rounded-t-lg px-4 py-1 translate-y-3">
-        <p className="text-sm font-medium">
-          {value.filename ?? "Code snippet"}
-        </p>
-      </div>
+    <div className="code-block my-4 min-w-0 overflow-hidden rounded-lg border border-line bg-paper text-ink not-sm:mx-auto not-sm:max-w-[80vw]">
+      <p className="border-b border-line px-4 py-2 text-sm font-medium">{value.filename ?? "Code snippet"}</p>
       <Refractor
         language={value.language ?? "tsx"}
         value={value.code}
-        className="block max-w-full overflow-x-auto border-x border-b border-mist-500 rounded-b-lg px-4 py-1 text-sm tracking-normal"
+        className="overflow-x-auto px-4 py-4 text-sm tracking-normal focus-visible:-outline-offset-3"
       />
     </div>
   );
