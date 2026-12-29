@@ -1,8 +1,9 @@
 "use client";
 import { useT } from "next-i18next/client";
-import { DesignQR } from "designqr";
+import { createTreeTheme, DesignQR } from "designqr";
 import { useState, useSyncExternalStore } from "react";
 import { wechatUrl } from "@/src/lib/env";
+import { primaryButton } from "@/src/components/commons/link-styles";
 import usePrefersReducedMotion from "@/src/hooks/useReducedMotion";
 
 function getLowPerformanceDevice() {
@@ -23,6 +24,14 @@ const subscribeToPerformanceChanges = () => () => {};
 
 const seasons = ["spring", "summer", "autumn", "winter"] as const;
 type Season = (typeof seasons)[number];
+
+// The library's summer code has corners too pale to scan, so they get a deeper green.
+const summer = createTreeTheme("summer", {
+  qrFinderColor: "#4f8a2f",
+  qrFinderHighlightColor: "#6d9a34",
+  qrFinderShadowColor: "#2f6b2a",
+  qrFinderPaletteColors: ["#2f6b2a", "#4f8a2f", "#5d8f30", "#6d9a34"],
+});
 
 // The tree opens in the season you visit in, and you can walk it through
 // the other three before it turns into the QR code.
@@ -47,81 +56,77 @@ export default function WeChat() {
   const showOnlyQr = prefersReducedMotion || isLowPerformanceDevice;
   const view = showOnlyQr ? "qr" : current === "tree" ? "design" : "qr";
 
+  // On phones the tree comes before its controls, so changing the season is visible right away.
   return (
-    <main className="grid gap-12 lg:grid-cols-12 lg:items-center px-4 sm:px-8 pt-16 pb-24 md:pt-24">
-      <div className="lg:col-span-5 flex flex-col gap-8">
-        <h1 className="text-[clamp(3rem,10vw,8rem)] font-semibold tracking-tighter leading-[0.95] break-keep">
+    <main className="grid content-start gap-x-[clamp(24px,4vw,56px)] gap-y-8 px-4 pt-12 pb-[clamp(88px,17vh,176px)] sm:px-8 md:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:pt-10">
+      <header className="lg:self-end">
+        <h1 className="text-[clamp(2.875rem,7.2vw,6.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] break-keep">
           {t("header.title")}
         </h1>
-        <p className="text-xl sm:text-2xl leading-snug text-mist-700 text-pretty max-w-xl">
-          {t("header.description")}
-        </p>
+        <p className="mt-5 max-w-[34em] text-[clamp(1.25rem,1.9vw,1.5rem)] leading-normal text-pretty">{t("header.description")}</p>
+      </header>
 
-        {!showOnlyQr && (
-          <>
-            <fieldset className="flex flex-col gap-3">
-              <legend className="pb-3 text-base font-medium text-mist-600">{t("seasons.label")}</legend>
-              <div className="flex flex-wrap gap-2">
-                {seasons.map((s) => (
-                  <label
-                    key={s}
-                    className="cursor-pointer rounded-full border border-mist-300 px-5 py-2.5 text-base font-medium transition-colors hover:border-mist-900 has-checked:border-mist-900 has-checked:bg-mist-900 has-checked:text-mist-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-mark"
-                  >
-                    <input
-                      type="radio"
-                      name="season"
-                      value={s}
-                      checked={season === s}
-                      onChange={() => {
-                        setSeason(s);
-                        setCurrent("tree");
-                      }}
-                      className="sr-only"
-                    />
-                    {t(`seasons.${s}`)}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+      {/* No backdrop: the tree stands in the page's own window light. The QR code keeps its light card, for scanning. */}
+      <div className="mx-auto aspect-square w-[min(100%,78vh,44rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+        <DesignQR
+          key={season}
+          style={{
+            WebkitTapHighlightColor: "transparent",
+            display: "block",
+            borderWidth: "0",
+            boxShadow: "none",
+          }}
+          details={{ border: { padding: 10 } }}
+          transparentBackground
+          className="h-full w-full"
+          value={wechatUrl!}
+          theme={season === "summer" ? summer : season}
+          view={view}
+          ariaLabel={t("instructions.qr")}
+          onViewChange={(nextView) => setCurrent(nextView === "qr" ? "qr" : "tree")}
+        />
+      </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-              <button
-                type="button"
-                onClick={() => setCurrent((c) => (c === "tree" ? "qr" : "tree"))}
-                className="rounded-full bg-mist-900 text-mist-50 px-7 py-3 text-base font-semibold transition-colors hover:bg-accent hover:text-accent-ink active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-mark"
-              >
-                {current === "tree" ? t("actions.showQr") : t("actions.showTree")}
-              </button>
-              <p className="text-base text-mist-600" aria-live="polite">
-                {t(`instructions.${current}`)}
-              </p>
+      {!showOnlyQr && (
+        <div>
+          <fieldset>
+            <legend>{t("seasons.label")}</legend>
+            {/* The marigold dot marks the chosen one, as in the menu. */}
+            <div className="mt-1 flex flex-wrap gap-x-4.5 sm:gap-x-7">
+              {seasons.map((s) => (
+                <label
+                  key={s}
+                  className="relative min-h-12 cursor-pointer rounded pt-1 pb-3.5 text-[clamp(1.25rem,1.9vw,1.5rem)] leading-[1.3] font-semibold decoration-2 underline-offset-6 after:absolute after:bottom-0 after:left-1/2 after:size-2.5 after:-translate-x-1/2 after:rounded-full hover:text-leaf hover:underline active:opacity-70 has-checked:after:bg-marigold has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-leaf"
+                >
+                  <input
+                    type="radio"
+                    name="season"
+                    value={s}
+                    checked={season === s}
+                    onChange={() => {
+                      setSeason(s);
+                      setCurrent("tree");
+                    }}
+                    className="sr-only"
+                  />
+                  {t(`seasons.${s}`)}
+                </label>
+              ))}
             </div>
-          </>
-        )}
-      </div>
+          </fieldset>
 
-      {/* The scene keeps the library's seasonal backdrop: it is the artwork. */}
-      <div className="lg:col-span-7 flex justify-center">
-        <div className="aspect-square w-[min(100%,75vh,44rem)] overflow-hidden rounded-[2.5rem] border border-mist-300">
-          <DesignQR
-            key={season}
-            style={{
-              outline: "none",
-              WebkitTapHighlightColor: "transparent",
-              display: "block",
-              borderWidth: "0",
-              boxShadow: "none",
-            }}
-            details={{ border: { padding: 10 } }}
-            className="h-full w-full"
-            value={wechatUrl!}
-            theme={season}
-            view={view}
-            ariaLabel={t("instructions.qr")}
-            onViewChange={(nextView) => setCurrent(nextView === "qr" ? "qr" : "tree")}
-          />
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button
+              type="button"
+              onClick={() => setCurrent((c) => (c === "tree" ? "qr" : "tree"))}
+              className={primaryButton}
+            >
+              {current === "tree" ? t("actions.showQr") : t("actions.showTree")}
+            </button>
+            <p aria-live="polite">{t(`instructions.${current}`)}</p>
+          </div>
         </div>
-      </div>
+      )}
     </main>
   );
 }

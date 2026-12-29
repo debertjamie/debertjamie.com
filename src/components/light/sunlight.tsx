@@ -29,6 +29,8 @@ const PAGES: Record<string, Light> = {
   friends: { hour: 16, x: 0.75, leaves: 0.9, edge: 6 },
   now: { hour: null, x: 0.7, leaves: 1, edge: 5 },
   contact: { hour: 6.2, x: 0.85, leaves: 1, edge: 7 },
+  // Few leaves: this page has its own tree.
+  wechat: { hour: 10, x: 0.85, leaves: 0.35, edge: 10 },
 };
 
 const NAMES = ["--wall-day", "--sun-day", "--wall-night", "--sun-night"];
