@@ -33,7 +33,7 @@ const initialFormData: FormDataProps = {
 };
 
 const fieldClass =
-  "block w-full rounded-xl border border-mist-300 bg-mist-100 px-4 py-3 text-lg placeholder:text-mist-500 transition-colors hover:border-mist-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-mark";
+  "block min-h-13 w-full rounded-lg border-2 border-soft bg-paper px-3.5 py-3 text-lg leading-snug placeholder:text-soft placeholder:opacity-100 hover:border-leaf";
 
 export function EmailForm() {
   const { t } = useT("contact");
@@ -98,8 +98,8 @@ export function EmailForm() {
           : t("form.submit.partial");
 
   return (
-    <section className="flex flex-col gap-8">
-      <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">{t("form.title")}</h2>
+    <section>
+      <h2 className="mb-7 text-[clamp(1.875rem,3.4vw,2.875rem)] leading-tight font-semibold tracking-[-0.022em]">{t("form.title")}</h2>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="absolute left-[-9999px] size-px overflow-hidden" aria-hidden>
           <label>
@@ -109,7 +109,7 @@ export function EmailForm() {
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-name`} className="text-base font-medium">
+            <label htmlFor={`${id}-name`} className="font-semibold">
               {t("form.label.name")}
             </label>
             <input
@@ -125,7 +125,7 @@ export function EmailForm() {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-email`} className="text-base font-medium">
+            <label htmlFor={`${id}-email`} className="font-semibold">
               {t("form.label.email")} *
             </label>
             <input
@@ -143,13 +143,13 @@ export function EmailForm() {
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-subject`} className="text-base font-medium">
+          <label htmlFor={`${id}-subject`} className="font-semibold">
             {t("form.label.subject")} *
           </label>
           <div className="relative">
             <select
               id={`${id}-subject`}
-              className={`${fieldClass} appearance-none pr-12 cursor-pointer ${formData.subject ? "" : "text-mist-500"}`}
+              className={`${fieldClass} appearance-none pr-12 cursor-pointer ${formData.subject ? "" : "text-soft"}`}
               name="subject"
               value={formData.subject}
               onChange={handleChange}
@@ -159,19 +159,19 @@ export function EmailForm() {
                 {t("form.placeholder.subject")}
               </option>
               {subjectOptions.map((option) => (
-                <option key={option} value={option} className="text-mist-900">
+                <option key={option} value={option} className="text-ink">
                   {t(`form.subjects.${option}`)}
                 </option>
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-5 text-mist-600"
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-5 text-soft"
               aria-hidden
             />
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-message`} className="text-base font-medium">
+          <label htmlFor={`${id}-message`} className="font-semibold">
             {t("form.label.message")} *
           </label>
           <textarea
@@ -188,20 +188,20 @@ export function EmailForm() {
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <button
-            className="rounded-full bg-mist-900 text-mist-50 px-7 py-3 text-base font-semibold transition-colors enabled:hover:bg-accent enabled:hover:text-accent-ink enabled:active:scale-[0.98] disabled:bg-mist-300 disabled:text-mist-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-mark"
+            className="rounded border-2 border-leaf bg-leaf px-6 py-2.5 text-lg font-semibold text-leaf-ink enabled:hover:brightness-115 enabled:active:translate-y-px disabled:border-line disabled:bg-transparent disabled:text-soft"
             type="submit"
             disabled={disabledSubmit}
           >
             {submitLabel}
           </button>
-          <p role="status" className="text-base">
+          <p role="status" className="font-semibold">
             {form.state === Form.Error && (
-              <span className="text-red-700 dark:text-red-400">
+              <span className="text-red-800 dark:text-red-200">
                 {form.message ?? t("form.error.other")}
               </span>
             )}
             {form.state === Form.Success && (
-              <span className="text-green-700 dark:text-green-400">{t("form.success")}</span>
+              <span className="text-leaf">{t("form.success")}</span>
             )}
           </p>
         </div>
