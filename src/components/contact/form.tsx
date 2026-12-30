@@ -3,6 +3,7 @@ import { useT } from "next-i18next/client";
 import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
+import { field, submitButton } from "../commons/link-styles";
 
 enum Form {
   Initial,
@@ -31,9 +32,6 @@ const initialFormData: FormDataProps = {
   subject: "",
   message: "",
 };
-
-const fieldClass =
-  "block min-h-13 w-full rounded-lg border-2 border-soft bg-paper px-3.5 py-3 text-lg leading-snug placeholder:text-soft placeholder:opacity-100 hover:border-leaf";
 
 export function EmailForm() {
   const { t } = useT("contact");
@@ -114,7 +112,7 @@ export function EmailForm() {
             </label>
             <input
               id={`${id}-name`}
-              className={fieldClass}
+              className={field}
               type="text"
               autoComplete="name"
               placeholder={t("form.placeholder.name")}
@@ -130,7 +128,7 @@ export function EmailForm() {
             </label>
             <input
               id={`${id}-email`}
-              className={fieldClass}
+              className={field}
               type="email"
               autoComplete="email"
               placeholder={t("form.placeholder.email")}
@@ -149,7 +147,7 @@ export function EmailForm() {
           <div className="relative">
             <select
               id={`${id}-subject`}
-              className={`${fieldClass} appearance-none pr-12 cursor-pointer ${formData.subject ? "" : "text-soft"}`}
+              className={`${field} appearance-none pr-12 cursor-pointer ${formData.subject ? "" : "text-soft"}`}
               name="subject"
               value={formData.subject}
               onChange={handleChange}
@@ -176,7 +174,7 @@ export function EmailForm() {
           </label>
           <textarea
             id={`${id}-message`}
-            className={`${fieldClass} resize-y min-h-40`}
+            className={`${field} resize-y min-h-40`}
             placeholder={t("form.placeholder.message")}
             name="message"
             maxLength={5000}
@@ -188,7 +186,7 @@ export function EmailForm() {
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <button
-            className="rounded border-2 border-leaf bg-leaf px-6 py-2.5 text-lg font-semibold text-leaf-ink enabled:hover:brightness-115 enabled:active:translate-y-px disabled:border-line disabled:bg-transparent disabled:text-soft"
+            className={submitButton}
             type="submit"
             disabled={disabledSubmit}
           >
