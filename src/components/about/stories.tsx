@@ -1,10 +1,39 @@
 "use client";
 import { useT } from "next-i18next/client";
-import { Fragment, useId, useState, type MouseEvent } from "react";
+import Image from "next/image";
+import { Fragment, useId, useState, type CSSProperties, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 
 // In the dictionary, {webdev|web} is the word "web" that unfolds stories.webdev.
 const LINK = /\{(\w+)\|(.+?)\}([.,，。；、]?)/g;
+
+// One sticker for each story: file, its size, the width to show (px) and its tilt (degrees).
+// The widths differ so that wide and tall ones look equally big.
+const STICKERS: Record<string, [string, number, number, number, number]> = {
+  discord: ["robot", 400, 502, 128, 5],
+  psychology: ["book", 400, 302, 176, -4],
+  webdev: ["keyboard", 400, 270, 188, 4],
+  camera: ["camera", 400, 329, 168, -5],
+  ml: ["weather", 400, 376, 152, 4],
+  music: ["music", 400, 221, 196, -3],
+  teaching: ["board", 400, 399, 148, 4],
+};
+
+function Sticker({ story }: { story: string }) {
+  const [file, width, height, shown, tilt] = STICKERS[story];
+  return (
+    <Image
+      src={`/assets/stickers/${file}.webp`}
+      alt=""
+      width={width}
+      height={height}
+      loading="eager"
+      unoptimized
+      style={{ "--w": `${shown}px`, rotate: `${tilt}deg` } as CSSProperties}
+      className="float-right mt-1 mb-2 ml-4 h-auto w-[calc(var(--w)*0.62)] select-none md:order-last md:m-0 md:w-(--w) md:shrink-0"
+    />
+  );
+}
 
 // One paragraph. Each underlined word unfolds its story in place, one at a time.
 export function Stories() {
@@ -50,9 +79,10 @@ export function Stories() {
                   <span
                     id={`${id}${key}`}
                     hidden={open !== key}
-                    className="story max-w-[36em] pt-3.5 pb-6 text-[clamp(1.1875rem,1.6vw,1.3125rem)] leading-[1.6] tracking-normal text-pretty not-[[hidden]]:block"
+                    className="story pt-3.5 pb-6 text-[clamp(1.1875rem,1.6vw,1.3125rem)] leading-[1.6] tracking-normal text-pretty not-[[hidden]]:flow-root md:not-[[hidden]]:flex md:items-center md:gap-10"
                   >
-                    {t(`stories.${key}`)}
+                    {open === key && <Sticker story={key} />}
+                    <span className="max-w-[36em]">{t(`stories.${key}`)}</span>
                   </span>
                 </>
               )}
