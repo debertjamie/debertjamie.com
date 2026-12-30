@@ -32,7 +32,12 @@
     "title": "Education",
     "school": "Universitas Gadjah Mada",
     "period": "Jul 2024 - Present",
-    "degree": "Bachelor of Engineering in Information Engineering"
+    "degree": "Bachelor of Engineering in Information Engineering",
+    "highSchool": {
+      "school": "Cinta Budaya (Chong Wen) Senior High School",
+      "period": "Jul 2021 - May 2024",
+      "major": "Mathematics and Natural Sciences"
+    }
   },
   "experience": {
     "title": "Experience and Extracurricular Activities",

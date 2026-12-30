@@ -32,7 +32,12 @@
     "title": "教育经历",
     "school": "Universitas Gadjah Mada",
     "period": "2024年7月 - 至今",
-    "degree": "工学学士，信息工程专业"
+    "degree": "工学学士，信息工程专业",
+    "highSchool": {
+      "school": "崇文中小学高中部",
+      "period": "2021年7月 - 2024年5月",
+      "major": "数学与自然科学"
+    }
   },
   "experience": {
     "title": "经历和课外活动",
