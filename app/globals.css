@@ -21,23 +21,6 @@
     --color-leaf: #15472a;
     --color-leaf-ink: #f5faf4;
     --color-marigold: #e79c12;
-
-    /* Old names, pointed at the new palette until every page is redesigned. */
-    --color-mist-50: var(--wall);
-    --color-mist-100: var(--color-paper);
-    --color-mist-200: #dfe7da;
-    --color-mist-300: var(--color-line);
-    --color-mist-400: #14231a66;
-    --color-mist-500: #45564b;
-    --color-mist-600: var(--color-soft);
-    --color-mist-700: var(--color-soft);
-    --color-mist-800: var(--color-ink);
-    --color-mist-900: var(--color-ink);
-    --color-accent: #15472a;
-    --color-accent-hover: #1c5c36;
-    --color-accent-ink: #f5faf4;
-    --color-accent-mark: var(--color-leaf);
-    --color-accent-text: var(--color-leaf);
 }
 
 /* sunlight.tsx sets both themes' colours, so switching theme needs no script. */
@@ -56,9 +39,6 @@
     --color-leaf: #b6eac7;
     --color-leaf-ink: #0c1a12;
     --color-marigold: #f3b63c;
-    --color-mist-200: #2b3a33;
-    --color-mist-400: #edf4ec66;
-    --color-mist-500: #a3b3a9;
 }
 
 * {
@@ -573,20 +553,6 @@ html:has(.viewer[open]) .sunlight :is(i, b) {
     .story {
         animation: none;
     }
-}
-
-@keyframes shimmer {
-    0% {
-        transform: translateX(-100%);
-    }
-
-    100% {
-        transform: translateX(100%);
-    }
-}
-
-.animate-shimmer {
-    animation: shimmer 2s infinite;
 }
 
 @layer base {
