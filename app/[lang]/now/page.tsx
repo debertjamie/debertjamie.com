@@ -94,7 +94,6 @@ export default async function Now({ params }: PageProps<"/[lang]/now">) {
           <li className={fact}>
             <p className="text-soft">{t("time.label")}</p>
             <Time />
-            <p>{t("time.note")}</p>
           </li>
           {now.highlights?.map(({ _key, label, title, note }) => (
             <li key={_key} lang={now.lang} className={fact}>

@@ -7,6 +7,6 @@
     "title": "Now",
     "description": "A little insight into my current activities, projects, and thoughts that I update regularly."
   },
-  "time": { "label": "In Yogyakarta", "note": "The light on this page follows the time there." },
+  "time": { "label": "In Yogyakarta" },
   "lastUpdated": "Last updated: {{date}}"
 }
