@@ -1,6 +1,6 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import { REDUCED_MOTION_QUERY } from "@/src/hooks/useReducedMotion";
 import { useLeavesMoving } from "./leaves";
 import { useSeason } from "./use-season";
@@ -47,6 +47,9 @@ const HOURS: [number, ...string[]][] = [
 const FIRST = HOURS[0][0];
 const LAST = HOURS[HOURS.length - 1][0];
 
+// How long the light takes from one page to the next.
+const GLIDE_MS = 1400;
+
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
@@ -55,15 +58,17 @@ function mix(from: string, to: string, amount: number) {
   return `rgb(${channels(from).map((c, i) => Math.round(c + (target[i] - c) * amount)).join(" ")})`;
 }
 
+// All night counts as the last hour. Counting on from midnight would send the light
+// back through the whole day whenever a page opens or closes.
 function hourInJakarta() {
   const [h, m] = new Date()
     .toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" })
     .split(":");
-  return Number(h) + Number(m) / 60;
+  const hour = Number(h) + Number(m) / 60;
+  return hour < FIRST || hour > LAST ? LAST : hour;
 }
 
-function paintColours(at: number) {
-  const hour = at < FIRST ? LAST : Math.min(LAST, at);
+function paintColours(hour: number) {
   const next = Math.max(1, HOURS.findIndex(([h]) => hour <= h));
   const a = HOURS[next - 1];
   const b = HOURS[next];
@@ -75,8 +80,7 @@ function paintColours(at: number) {
 
 // The wall with a window cut out: two columns, three rows, slanted by the hour.
 // Drawn at quarter size with a 60px margin, to match .sunlight svg.
-function windowPath(at: number, x: number, { clientWidth, clientHeight }: Element) {
-  const hour = at < FIRST ? LAST : Math.min(LAST, at);
+function windowPath(hour: number, x: number, { clientWidth, clientHeight }: Element) {
   const width = (clientWidth + 120) / 4;
   const height = (clientHeight + 120) / 4;
   const angle = clamp((hour - 12) / 6.5, -1, 1);
@@ -110,34 +114,41 @@ export function Sunlight() {
   const root = useRef<HTMLDivElement>(null);
   const shade = useRef<SVGPathElement>(null);
   // What is on screen now, kept between pages so the light can glide on.
-  const shown = useRef<{ hour: number; x: number } | null>(null);
+  const shown = useRef<(Light & { hour: number }) | null>(null);
 
   useEffect(() => {
-    const target = { hour: light.hour ?? hourInJakarta(), x: light.x };
+    const target = { ...light, hour: light.hour ?? hourInJakarta() };
     const now = (shown.current ??= { ...target });
+    const from = { ...now };
+    let done = 0;
     let frame = 0;
     let last = performance.now();
 
     function paint() {
       paintColours(now.hour);
-      if (root.current) shade.current?.setAttribute("d", windowPath(now.hour, now.x, root.current));
+      if (!root.current) return;
+      root.current.style.setProperty("--leaves", String(now.leaves));
+      root.current.style.setProperty("--edge", `${now.edge}px`);
+      shade.current?.setAttribute("d", windowPath(now.hour, now.x, root.current));
     }
 
     function glide(time: number) {
-      const step = 1 - Math.exp(-3.4 * clamp((time - last) / 1000, 0, 0.4));
+      // A slow frame, as when a page has just opened, must not turn into a leap.
+      done = Math.min(1, done + clamp(time - last, 0, 34) / GLIDE_MS);
       last = time;
-      now.hour += (target.hour - now.hour) * step;
-      now.x += (target.x - now.x) * step;
-      const settled = Math.abs(target.hour - now.hour) < 0.01 && Math.abs(target.x - now.x) < 0.002;
-      if (settled) Object.assign(now, target);
+      const eased = done * done * (3 - 2 * done);
+      for (const key of ["hour", "x", "leaves", "edge"] as const) {
+        now[key] = from[key] + (target[key] - from[key]) * eased;
+      }
       paint();
-      if (!settled) frame = requestAnimationFrame(glide);
+      if (done < 1) frame = requestAnimationFrame(glide);
     }
 
-    if (window.matchMedia(REDUCED_MOTION_QUERY).matches) Object.assign(now, target);
+    const jump = window.matchMedia(REDUCED_MOTION_QUERY).matches;
+    if (jump) Object.assign(now, target);
     paint();
     root.current?.setAttribute("data-ready", "");
-    if (now.hour !== target.hour || now.x !== target.x) frame = requestAnimationFrame(glide);
+    if (!jump) frame = requestAnimationFrame(glide);
 
     window.addEventListener("resize", paint);
     const clock =
@@ -162,7 +173,6 @@ export function Sunlight() {
       aria-hidden
       data-sky={page ? undefined : (season ?? "morning")}
       data-still={moving ? undefined : ""}
-      style={{ "--leaves": light.leaves, "--edge": `${light.edge}px` } as CSSProperties}
     >
       {/* The season happens outside. It sits behind the wall, so it only shows through the window. */}
       {season === "newyear" && [1, 2, 3, 4].map((n) => <b key={n} className="firework" />)}
