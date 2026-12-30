@@ -29,7 +29,6 @@
     "designqr": "^0.2.0",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^1.0.0-rc.4",
-    "framer-motion": "^13.4.0",
     "groq": "^6.17.0",
     "i18next": "^26.3.6",
     "lucide-react": "^1.32.0",
