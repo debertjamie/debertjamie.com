@@ -63,7 +63,23 @@ export default function WeChat() {
         <h1 className="text-[clamp(2.875rem,7.2vw,6.5rem)] leading-[0.98] font-semibold tracking-[-0.045em] break-keep">
           {t("header.title")}
         </h1>
-        <p className="mt-5 max-w-[34em] text-[clamp(1.25rem,1.9vw,1.5rem)] leading-normal text-pretty">{t("header.description")}</p>
+        <div className="mt-5 max-w-[34em] text-[clamp(1.25rem,1.9vw,1.5rem)] leading-normal text-pretty">
+          {showOnlyQr ? (
+            <p>{t("header.description")}</p>
+          ) : (
+            <>
+              {/* All four lines share one spot, so the tree stays put when a longer one shows. */}
+              <div className="grid font-semibold">
+                {seasons.map((s) => (
+                  <p key={s} className={`col-start-1 row-start-1 ${s === season ? "" : "invisible"}`}>
+                    {t(`lines.${s}`)}
+                  </p>
+                ))}
+              </div>
+              <p>{t("header.tree")}</p>
+            </>
+          )}
+        </div>
       </header>
 
       {/* No backdrop: the tree stands in the page's own window light. The QR code keeps its light card, for scanning. */}
@@ -87,46 +103,50 @@ export default function WeChat() {
         />
       </div>
 
-      {!showOnlyQr && (
-        <div>
-          <fieldset>
-            <legend>{t("seasons.label")}</legend>
-            {/* The marigold dot marks the chosen one, as in the menu. */}
-            <div className="mt-1 flex flex-wrap gap-x-4.5 sm:gap-x-7">
-              {seasons.map((s) => (
-                <label
-                  key={s}
-                  className="relative min-h-12 cursor-pointer rounded pt-1 pb-3.5 text-[clamp(1.25rem,1.9vw,1.5rem)] leading-[1.3] font-semibold decoration-2 underline-offset-6 after:absolute after:bottom-0 after:left-1/2 after:size-2.5 after:-translate-x-1/2 after:rounded-full hover:text-leaf hover:underline active:opacity-70 has-checked:after:bg-marigold has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-leaf"
-                >
-                  <input
-                    type="radio"
-                    name="season"
-                    value={s}
-                    checked={season === s}
-                    onChange={() => {
-                      setSeason(s);
-                      setCurrent("tree");
-                    }}
-                    className="sr-only"
-                  />
-                  {t(`seasons.${s}`)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+      <div>
+        {!showOnlyQr && (
+          <>
+            <fieldset>
+              <legend>{t("seasons.label")}</legend>
+              {/* The marigold dot marks the chosen one, as in the menu. */}
+              <div className="mt-1 flex flex-wrap gap-x-4.5 sm:gap-x-7">
+                {seasons.map((s) => (
+                  <label
+                    key={s}
+                    className="relative min-h-12 cursor-pointer rounded pt-1 pb-3.5 text-[clamp(1.25rem,1.9vw,1.5rem)] leading-[1.3] font-semibold decoration-2 underline-offset-6 after:absolute after:bottom-0 after:left-1/2 after:size-2.5 after:-translate-x-1/2 after:rounded-full hover:text-leaf hover:underline active:opacity-70 has-checked:after:bg-marigold has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-leaf"
+                  >
+                    <input
+                      type="radio"
+                      name="season"
+                      value={s}
+                      checked={season === s}
+                      onChange={() => {
+                        setSeason(s);
+                        setCurrent("tree");
+                      }}
+                      className="sr-only"
+                    />
+                    {t(`seasons.${s}`)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button
-              type="button"
-              onClick={() => setCurrent((c) => (c === "tree" ? "qr" : "tree"))}
-              className={primaryButton}
-            >
-              {current === "tree" ? t("actions.showQr") : t("actions.showTree")}
-            </button>
-            <p aria-live="polite">{t(`instructions.${current}`)}</p>
-          </div>
-        </div>
-      )}
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <button
+                type="button"
+                onClick={() => setCurrent((c) => (c === "tree" ? "qr" : "tree"))}
+                className={primaryButton}
+              >
+                {current === "tree" ? t("actions.showQr") : t("actions.showTree")}
+              </button>
+              <p aria-live="polite">{t(`instructions.${current}`)}</p>
+            </div>
+          </>
+        )}
+        {/* Touch screens only: a phone can't scan its own screen. */}
+        {view === "qr" && <p className="mt-4 hidden max-w-[34em] text-pretty pointer-coarse:block">{t("instructions.phone")}</p>}
+      </div>
     </main>
   );
 }
