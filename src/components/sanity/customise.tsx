@@ -1,5 +1,5 @@
-import type { PortableTextComponents } from "@portabletext/react";
-import type { ReactNode } from "react";
+import type { PortableTextBlock, PortableTextBlockComponent, PortableTextComponents } from "@portabletext/react";
+import { toPlainText } from "@/src/lib/blog";
 import { ExtendedLink as Link } from "../commons/extendlink";
 import { CodeBlock } from "../commons/codeblock";
 import { ImageComponent } from "./image";
@@ -8,16 +8,16 @@ import { BlockQuoteComponent, CalloutComponent } from "./blockquote";
 import { TableComponent } from "./table";
 import { Spoiler } from "./spoiler";
 
-function toSlug(text: string | ReactNode) {
-  return text
-    ?.toString()
+// From the block, not its children: formatted words arrive there as elements, not text.
+function toSlug(block: PortableTextBlock) {
+  return toPlainText([block])
     .toLowerCase()
     .replace(/[^a-z0-9\p{Script=Han}]+/gu, "-")
     .replace(/(^-|-$)+/g, "");
 }
 
-function Heading({ children }: { children?: ReactNode }) {
-  const id = toSlug(children);
+const Heading: PortableTextBlockComponent = ({ children, value }) => {
+  const id = toSlug(value);
 
   return (
     <h2
@@ -32,7 +32,7 @@ function Heading({ children }: { children?: ReactNode }) {
       </Link>
     </h2>
   );
-}
+};
 
 const list = "mb-5 flex flex-col gap-2 pl-6 leading-relaxed marker:text-leaf [li_&]:mt-2 [li_&]:mb-0";
 
@@ -72,8 +72,8 @@ export const CustomPortableTextComponents: PortableTextComponents = {
     normal: ({ children }) => <p className="mb-5 text-lg leading-relaxed text-pretty">{children}</p>,
     h1: Heading,
     h2: Heading,
-    h3: ({ children }) => (
-      <h3 className="mt-9 mb-3 scroll-mt-10 text-2xl leading-snug font-semibold tracking-[-0.012em]" id={toSlug(children)}>
+    h3: ({ children, value }) => (
+      <h3 className="mt-9 mb-3 scroll-mt-10 text-2xl leading-snug font-semibold tracking-[-0.012em]" id={toSlug(value)}>
         {children}
       </h3>
     ),
