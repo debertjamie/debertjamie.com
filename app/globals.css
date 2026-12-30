@@ -234,8 +234,15 @@
     }
 }
 
+/* Dark theme: no veil, except over the glow beside posts and notes. */
 .dark .sunlight::after {
-    content: none;
+    background: var(--wall);
+    opacity: 0;
+    transition: opacity 1.4s;
+}
+
+.dark .sunlight[data-reading]::after {
+    opacity: 0.5;
 }
 
 @keyframes sway-move {
@@ -284,13 +291,6 @@
     }
 }
 
-/* The one big dark surface: leaf shadow on deep green, cut like a leaf. */
-.leaf-panel {
-    --color-ink: #f0f7ee;
-    --color-leaf: #b6eac7;
-    --color-leaf-ink: #0c1a12;
-    color: var(--color-ink);
-    border-radius: var(--cut, 32px clamp(96px, 15vw, 216px));
 /* The signature (commons/signature.tsx): each stroke is drawn in turn once it is in view. */
 .signature mask path {
     fill: none;
@@ -327,6 +327,13 @@
     }
 }
 
+/* The one big dark surface: leaf shadow on deep green, cut like a leaf. */
+.leaf-panel {
+    --color-ink: #f0f7ee;
+    --color-leaf: #b6eac7;
+    --color-leaf-ink: #0c1a12;
+    color: var(--color-ink);
+    border-radius: var(--cut, 32px clamp(96px, 15vw, 216px));
     background:
         linear-gradient(108deg, #1c5c3673 8%, #15472a73 52%, #0c301973),
         url("/assets/light/near.webp") center / cover,

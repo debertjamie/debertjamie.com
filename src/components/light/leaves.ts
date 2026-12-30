@@ -3,6 +3,10 @@ import { useSyncExternalStore } from "react";
 // Whether the leaf shadows move. Shared by the light and its switch in the
 // footer, and remembered in this browser.
 const KEY = "leaves";
+
+// Single posts and notes, where the leaves always keep still.
+export const isReading = (path: string) => /^\/[^/]+\/blog\/./.test(path);
+
 const listeners = new Set<() => void>();
 let moving: boolean | null = null;
 

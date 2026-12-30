@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { REDUCED_MOTION_QUERY } from "@/src/hooks/useReducedMotion";
-import { useLeavesMoving } from "./leaves";
+import { isReading, useLeavesMoving } from "./leaves";
 import { useSeason } from "./use-season";
 
 // Loaded only around New Year.
@@ -25,6 +25,8 @@ const HOME: Light = { hour: 8, x: 0.62, leaves: 1, edge: 5 };
 // New Year's fireworks need an evening.
 const NEW_YEAR: Light = { ...HOME, hour: 19.5 };
 const OTHER: Light = { hour: 10, x: 0.9, leaves: 0.6, edge: 10 };
+// Posts and notes: a faint, still glow, so nothing moves behind the text.
+const READING: Light = { hour: 11, x: 1.55, leaves: 0.14, edge: 60 };
 const PAGES: Record<string, Light> = {
   about: { hour: 9.5, x: 0.8, leaves: 0.9, edge: 6 },
   blog: { hour: 11, x: 0.95, leaves: 0.45, edge: 16 },
@@ -110,10 +112,12 @@ function windowPath(hour: number, x: number, { clientWidth, clientHeight }: Elem
 }
 
 export function Sunlight() {
-  const page = usePathname().split("/")[2] ?? "";
+  const path = usePathname();
+  const page = path.split("/")[2] ?? "";
+  const reading = isReading(path);
   const today = useSeason();
   const season = page ? null : today;
-  const light = page ? (PAGES[page] ?? OTHER) : season === "newyear" ? NEW_YEAR : HOME;
+  const light = reading ? READING : page ? (PAGES[page] ?? OTHER) : season === "newyear" ? NEW_YEAR : HOME;
   const moving = useLeavesMoving();
   const root = useRef<HTMLDivElement>(null);
   const shade = useRef<SVGPathElement>(null);
@@ -176,7 +180,8 @@ export function Sunlight() {
       className="sunlight"
       aria-hidden
       data-sky={page ? undefined : (season ?? "morning")}
-      data-still={moving ? undefined : ""}
+      data-reading={reading ? "" : undefined}
+      data-still={moving && !reading ? undefined : ""}
     >
       {/* The season happens outside. It sits behind the wall, so it only shows through the window. */}
       {season === "newyear" && <Fireworks moving={moving} />}

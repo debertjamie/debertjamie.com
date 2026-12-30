@@ -1,11 +1,14 @@
 "use client";
+import { usePathname } from "next/navigation";
 import { useT } from "next-i18next/client";
-import { setLeavesMoving, useLeavesMoving } from "./leaves";
+import { isReading, setLeavesMoving, useLeavesMoving } from "./leaves";
 
 // The leaves never stop by themselves, so they need a pause control.
 export function LeavesSwitch() {
   const { t } = useT("nav");
   const moving = useLeavesMoving();
+
+  if (isReading(usePathname())) return null;
 
   return (
     <button
