@@ -201,77 +201,6 @@
     opacity: 1;
 }
 
-/* Fireworks open far away: a ring of trails with a smaller one inside. */
-.firework {
-    --size: 58vmin;
-    --step: 10deg;
-    position: absolute;
-    width: var(--size);
-    height: var(--size);
-    margin: calc(var(--size) / -2);
-    filter: blur(1.5px);
-    animation: firework 9s cubic-bezier(0.1, 0.7, 0.3, 1) infinite backwards;
-}
-
-.firework::before,
-.firework::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: repeating-conic-gradient(var(--glow) 0 0.7deg, transparent 1.8deg calc(var(--step) - 1.1deg), var(--glow) var(--step));
-    mask: radial-gradient(closest-side, transparent 22%, #0005 45%, #000 84%, transparent 97%);
-}
-
-.firework::after {
-    --step: 15deg;
-    inset: 24%;
-    rotate: 4deg;
-    background-color: color-mix(in srgb, var(--glow) 22%, transparent);
-}
-
-.firework:nth-of-type(1) {
-    --glow: #d97a00;
-    left: 72%;
-    top: 26%;
-}
-
-.firework:nth-of-type(2) {
-    --glow: #c13a62;
-    --size: 42vmin;
-    left: 46%;
-    top: 40%;
-    animation-delay: 2.4s;
-}
-
-.firework:nth-of-type(3) {
-    --glow: #1d7a47;
-    --size: 50vmin;
-    left: 80%;
-    top: 58%;
-    animation-delay: 4.6s;
-}
-
-.firework:nth-of-type(4) {
-    --glow: #d97a00;
-    --size: 36vmin;
-    left: 56%;
-    top: 74%;
-    animation-delay: 6.7s;
-}
-
-/* Dim for the same reason as the snow. */
-.dark .firework:nth-of-type(odd) {
-    --glow: #9a6212;
-}
-
-.dark .firework:nth-of-type(2) {
-    --glow: #ab4a66;
-}
-
-.dark .firework:nth-of-type(3) {
-    --glow: #2f7f50;
-}
-
 .sunlight[data-still] :is(i, b) {
     animation-play-state: paused;
 }
@@ -332,27 +261,6 @@
 
     to {
         transform: translateX(18px);
-    }
-}
-
-@keyframes firework {
-    0% {
-        opacity: 0;
-        scale: 0.15;
-    }
-
-    12% {
-        opacity: 1;
-    }
-
-    30% {
-        opacity: 0.9;
-    }
-
-    55%,
-    100% {
-        opacity: 0;
-        scale: 1.1;
     }
 }
 

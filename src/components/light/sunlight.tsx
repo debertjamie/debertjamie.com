@@ -1,9 +1,13 @@
 "use client";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { REDUCED_MOTION_QUERY } from "@/src/hooks/useReducedMotion";
 import { useLeavesMoving } from "./leaves";
 import { useSeason } from "./use-season";
+
+// Loaded only around New Year.
+const Fireworks = dynamic(() => import("./fireworks"), { ssr: false });
 
 type Light = {
   /** Hour of the day, or null to follow the time in Jakarta. */
@@ -175,7 +179,7 @@ export function Sunlight() {
       data-still={moving ? undefined : ""}
     >
       {/* The season happens outside. It sits behind the wall, so it only shows through the window. */}
-      {season === "newyear" && [1, 2, 3, 4].map((n) => <b key={n} className="firework" />)}
+      {season === "newyear" && <Fireworks moving={moving} />}
       <i className="far" />
       <i className="near" />
       {season === "christmas" && [1, 2, 3].map((n) => <b key={n} className="snow" />)}
