@@ -400,6 +400,7 @@
 .leaf-panel {
     --color-ink: #f0f7ee;
     --color-leaf: #b6eac7;
+    --color-leaf-ink: #0c1a12;
     color: var(--color-ink);
     border-radius: var(--cut, 32px clamp(96px, 15vw, 216px));
     background:
@@ -470,6 +471,90 @@ html:has(.viewer[open]) .sunlight :is(i, b) {
     .viewer > button,
     .viewer figcaption {
         transition: none;
+    }
+}
+
+/* Loading: an oak grows (commons/growing-oak.tsx) while the sun crosses once for each message (3s, see loading.tsx). */
+.loading {
+    animation: appear 0.3s 0.3s backwards;
+}
+
+/* The drawing ends at the ground, so the sun sets behind it. */
+.oak {
+    overflow: hidden;
+}
+
+.oak .sun {
+    transform-origin: 120px 131px;
+    animation: sun-cross 3s -0.7s ease-in-out infinite;
+}
+
+.oak .trunk,
+.oak .branch {
+    stroke-dasharray: 1;
+}
+
+.oak .trunk {
+    animation: grow-trunk 6s 0.3s backwards;
+}
+
+.oak .branch {
+    animation: grow-branch 1.2s var(--at) ease-out backwards;
+}
+
+.oak .leaf {
+    animation: open-leaf 0.7s var(--at) cubic-bezier(0.3, 1.3, 0.6, 1) backwards;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes sun-cross {
+    from {
+        rotate: -100deg;
+    }
+
+    to {
+        rotate: 100deg;
+    }
+}
+
+/* A sprout within the first second, then slowly up. */
+@keyframes grow-trunk {
+    from {
+        stroke-dashoffset: 1;
+        animation-timing-function: ease-out;
+    }
+
+    18% {
+        stroke-dashoffset: 0.68;
+    }
+}
+
+@keyframes grow-branch {
+    from {
+        stroke-dashoffset: 1;
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+}
+
+@keyframes open-leaf {
+    from {
+        scale: 0;
+    }
+}
+
+/* The full-grown tree, with the sun at noon. */
+@media (prefers-reduced-motion: reduce) {
+    .oak * {
+        animation: none !important;
     }
 }
 
