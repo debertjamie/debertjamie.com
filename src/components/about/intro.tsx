@@ -35,8 +35,8 @@ export function Intro({ t }: { t: TFunction<"about", undefined> }) {
         </div>
       </div>
 
-      {/* Two prints you can push around, like on a desk. */}
-      <div className="relative isolate aspect-[1/1.18] w-full max-w-82 md:max-w-107 md:justify-self-end">
+      {/* Two prints you can push around, like on a desk. Above the sections below, under the header (z-50). */}
+      <div className="relative z-10 aspect-[1/1.18] w-full max-w-82 md:max-w-107 md:justify-self-end">
         {photos.map((photo) => (
           <Draggable key={photo.id} initialRotation={photo.tilt} className={`absolute w-3/5 ${photo.place}`}>
             <Print
