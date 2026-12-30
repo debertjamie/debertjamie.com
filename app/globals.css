@@ -407,6 +407,71 @@
         linear-gradient(108deg, #1c5c36 8%, #15472a 52%, #0c3019);
 }
 
+/* A photo opened from the page (commons/openimage.tsx). [data-on]: open, or on its way there.
+   The tint keeps the caption readable over any photo behind it. */
+.viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    padding: 80px 0 24px;
+    color: var(--color-ink);
+    background: none;
+}
+
+.viewer[open] {
+    display: grid;
+    place-items: center;
+}
+
+.viewer::backdrop {
+    background: none;
+}
+
+.viewer::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--wall) 66%, transparent);
+    /* Fades in at full strength: changing the blur itself redraws the page every frame. */
+    backdrop-filter: blur(14px);
+}
+
+.viewer::before,
+.viewer > button,
+.viewer figcaption {
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.viewer[data-on]::before,
+.viewer[data-on] > button,
+.viewer[data-on] figcaption {
+    opacity: 1;
+}
+
+html:has(.viewer[open]) {
+    overflow: hidden;
+}
+
+/* Nothing moves behind the photo, so the blur is drawn once. */
+html:has(.viewer[open]) .sunlight :is(i, b) {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .viewer::before,
+    .viewer > button,
+    .viewer figcaption {
+        transition: none;
+    }
+}
+
 .story {
     animation: unfold 0.25s ease-out;
 }

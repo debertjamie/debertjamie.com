@@ -48,6 +48,10 @@ export function ImageComponent({ value }: { value: ImageValue }) {
   // bad author-authored image block must not crash the whole blog page.
   if (!source) return null;
 
+  const dimensions = dimensionsFromSource(source);
+  const width = dimensions?.width ?? 1200;
+  const height = dimensions?.height ?? 800;
+
   // Gallery items (openImage) keep the fixed thumbnail look used in the
   // horizontal strip. Inline body images render at their natural aspect ratio.
   if (value.openImage) {
@@ -55,12 +59,13 @@ export function ImageComponent({ value }: { value: ImageValue }) {
       <figure className="my-4">
         <OpenImage
           caption={value.caption ?? value.alt}
-          className="rounded-sm h-64 w-48 object-cover object-top-left aspect-auto duration-300"
+          buttonClass="rounded-sm"
+          className="h-64 w-48 object-cover object-top-left"
           src={urlFor(source).url()}
           alt={value.alt ?? ""}
           loading="lazy"
-          width={160}
-          height={120}
+          width={width}
+          height={height}
           placeholder="blur"
           quality={75}
           sizes="192px"
@@ -78,10 +83,6 @@ export function ImageComponent({ value }: { value: ImageValue }) {
   }
 
   // Inline blog image: fit the content column, preserve aspect ratio, no crop.
-  const dimensions = dimensionsFromSource(source);
-  const width = dimensions?.width ?? 1200;
-  const height = dimensions?.height ?? 800;
-
   return (
     <figure className="my-4">
       <Image

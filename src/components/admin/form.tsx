@@ -97,7 +97,7 @@ export function UploadForm() {
             className={field}
           />
           <p id="admin-alt-hint" className="text-base text-soft">
-            Visitors also see this as the photo&apos;s caption.
+            Visitors also see this as the photo&apos;s caption. For both languages, write: English | 中文
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">

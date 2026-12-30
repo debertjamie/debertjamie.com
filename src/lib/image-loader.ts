@@ -9,7 +9,7 @@ import type { ImageLoaderProps } from "next/image";
 // Worker, which is slow on cold isolates, re-fetches on back-navigation, and
 // burns the free-tier CPU budget. This loader bypasses /_next/image entirely by
 // pointing each image at a CDN that already does on-the-fly resizing (Sanity,
-// Unsplash), or by serving the asset directly when no transform CDN applies.
+// Unsplash, Cloudflare for R2), or by serving the asset directly when no transform CDN applies.
 //
 // Configured globally via `images.loader: "custom"` + `images.loaderFile` in
 // next.config.ts, so it applies to EVERY next/image in the app.
@@ -48,7 +48,14 @@ export default function imageLoader({
       return url.toString();
     }
 
-    // Other remote hosts (R2 bucket, Spotify, etc.) have no known transform
+    // R2 photos: Cloudflare image transformations (switched on for the zone in its dashboard).
+    // Free for 5,000 new sizes a month. After that it answers with an error, so
+    // onerror=redirect sends the visitor to the original photo instead.
+    if (host === "cdn.debertjamie.com") {
+      return `${url.origin}/cdn-cgi/image/width=${width},quality=${q},format=auto,fit=scale-down,onerror=redirect${url.pathname}`;
+    }
+
+    // Other remote hosts (Spotify, etc.) have no known transform
     // API — serve them directly rather than routing through the Worker.
     return url.toString();
   }
