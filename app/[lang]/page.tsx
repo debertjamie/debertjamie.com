@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getT } from "@/src/lib/i18n-server";
 import { alternates } from "@/src/lib/seo";
+import { Signature } from "@/src/components/commons/signature";
 import { Friends, Hero, LatestPost, Now, Photo, Project } from "@/src/components/home/sections";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -20,6 +21,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <Project t={t} />
       <Photo t={t} />
       <Friends t={t} />
+      <Signature className="mx-auto w-full max-w-72" />
     </main>
   );
 }

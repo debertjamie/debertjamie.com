@@ -1,3 +1,4 @@
+import { Signature } from "@/src/components/commons/signature";
 import { alternates } from "@/src/lib/seo";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -89,6 +90,7 @@ export default async function NotePage({
         <div className="pt-9 *:first:mt-0 [&:lang(zh)_p]:leading-[1.85]">
           <PortableTextRenderer value={note.content} />
         </div>
+        <Signature className="mt-12 ml-auto block w-50" />
       </article>
       <p className="mx-auto mt-12 w-full max-w-[42rem] border-t-2 border-line pt-5">
         <Link href="/blog?tab=notes" className={textLink}>

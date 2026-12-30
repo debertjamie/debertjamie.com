@@ -291,6 +291,42 @@
     --color-leaf-ink: #0c1a12;
     color: var(--color-ink);
     border-radius: var(--cut, 32px clamp(96px, 15vw, 216px));
+/* The signature (commons/signature.tsx): each stroke is drawn in turn once it is in view. */
+.signature mask path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 7.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .signature mask path {
+        visibility: hidden;
+        stroke-dasharray: 1 2;
+    }
+
+    .signature[data-written] mask path {
+        animation: sign var(--for) var(--start) ease-in-out both;
+    }
+}
+
+@keyframes sign {
+    from {
+        visibility: hidden;
+        stroke-dashoffset: 1;
+    }
+
+    1%,
+    to {
+        visibility: visible;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
     background:
         linear-gradient(108deg, #1c5c3673 8%, #15472a73 52%, #0c301973),
         url("/assets/light/near.webp") center / cover,

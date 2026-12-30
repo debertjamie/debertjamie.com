@@ -1,3 +1,4 @@
+import { Signature } from "@/src/components/commons/signature";
 import { alternates } from "@/src/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -133,6 +134,9 @@ export default async function PostPage({
       <article lang={post.locale} className="mx-auto w-full max-w-[42rem] *:first:mt-0 [&:lang(zh)_p]:leading-[1.85]">
         <PortableTextRenderer value={post.body} />
       </article>
+      <div className="mx-auto w-full max-w-[42rem]">
+        <Signature className="mt-12 ml-auto block w-50" />
+      </div>
       <p className="mx-auto mt-12 w-full max-w-[42rem] border-t-2 border-line pt-5">
         <Link href="/blog" className={textLink}>
           {t("allPosts")}
