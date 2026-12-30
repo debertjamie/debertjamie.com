@@ -48,7 +48,7 @@ type codeTypes = {
 
 export function CodeBlock({ value }: codeTypes) {
   return (
-    <div className="code-block my-4 min-w-0 overflow-hidden rounded-lg border border-line bg-paper text-ink">
+    <div className="code-block min-w-0 overflow-hidden rounded-lg border border-line bg-paper text-ink">
       <p className="border-b border-line px-4 py-2 text-sm font-medium">{value.filename ?? "Code snippet"}</p>
       <Refractor
         language={value.language ?? "tsx"}

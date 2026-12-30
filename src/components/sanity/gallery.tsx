@@ -15,11 +15,11 @@ type GalleryValue = {
 export function GalleryComponent({ value }: { value: GalleryValue }) {
   const { t } = useT();
   return (
-    <div className="px-4 pb-1 pt-4 border border-mist-300 bg-mist-100 rounded-lg">
-      <span className="font-semibold">{value.title}</span>
-      <div className="px-4 flex flex-nowrap gap-x-4 overflow-auto scrollbar-none">
+    <section aria-label={value.title} className="my-8 rounded-xl bg-paper py-5">
+      <h3 className="px-5 text-xl font-semibold">{value.title}</h3>
+      <div className="thin-scrollbar flex gap-4 overflow-x-auto px-5 pt-4 pb-4">
         {value.images.map((image, index) => (
-          <div key={index} className="shrink-0">
+          <div key={index} className="w-48 shrink-0">
             <ImageComponent
               value={{
                 caption: image.caption,
@@ -31,7 +31,7 @@ export function GalleryComponent({ value }: { value: GalleryValue }) {
           </div>
         ))}
       </div>
-      <span className="text-sm">{t("sanity.gallery")}</span>
-    </div>
+      <p className="px-5 text-base text-soft">{t("sanity.gallery")}</p>
+    </section>
   );
 }

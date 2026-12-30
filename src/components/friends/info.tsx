@@ -32,7 +32,9 @@ export function Info({ t }: { t: TFunction<"friends", undefined> }) {
           {t("info.cta")}
         </Link>
       </div>
-      <CodeBlock value={code} />
+      <div className="my-4 min-w-0">
+        <CodeBlock value={code} />
+      </div>
     </section>
   );
 }

@@ -11,7 +11,9 @@ import {
   type PostType,
 } from "@/src/lib/blog";
 import { PortableTextRenderer } from "@/src/components/sanity/portableText";
-import { Reveal } from "@/src/components/commons/reveal";
+import { ExtendedLink as Link } from "@/src/components/commons/extendlink";
+import { textLink } from "@/src/components/commons/link-styles";
+import { getT } from "@/src/lib/i18n-server";
 
 export async function generateMetadata({
   params,
@@ -91,61 +93,51 @@ export default async function PostPage({
     notFound();
   }
 
+  const { t } = await getT("blog", { lng: lang });
+  const date = post.date || post._createdAt;
+
   return (
-    <main className="flex flex-col pb-24">
-      <header className="flex flex-col gap-6 px-4 sm:px-8 pt-16 pb-10 md:pt-24 max-w-5xl">
-        {post.tags?.length > 0 && (
-          <p className="flex flex-wrap gap-x-3 text-base font-medium text-mist-600">
-            {post.tags.map((tag) => (
+    <main className="flex flex-col px-4 pb-[clamp(88px,17vh,176px)] sm:px-8">
+      <header className="grid items-center gap-x-[clamp(24px,4vw,56px)] gap-y-8 pt-12 pb-[clamp(48px,6vw,80px)] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:pt-16">
+        <div lang={post.locale}>
+          <h1 className="text-[clamp(2.125rem,4.1vw,3.5rem)] leading-[1.1] font-semibold tracking-[-0.022em] text-balance break-keep wrap-break-word [&:lang(zh)]:leading-[1.25]">
+            {post.title}
+          </h1>
+          {post.description && (
+            <p className="mt-5 text-[clamp(1.1875rem,1.6vw,1.375rem)] leading-normal text-pretty">{post.description}</p>
+          )}
+          <p className="mt-5 flex flex-wrap gap-x-4 gap-y-0.5 text-soft">
+            <span>{post.author.name}</span>
+            <time dateTime={date} lang={lang}>
+              {formatDate(date, lang)}
+            </time>
+            <span>{readTime(toPlainText(post.body))}</span>
+            {post.tags?.map((tag) => (
               <span key={tag.slug}>#{tag.tag}</span>
             ))}
           </p>
-        )}
-        <h1 className="text-[clamp(2.5rem,6vw,5.5rem)] font-semibold tracking-tighter leading-[1.02] text-balance">
-          {post.title}
-        </h1>
-        {post.description && (
-          <p className="text-xl sm:text-2xl leading-snug text-mist-700 text-pretty max-w-3xl">
-            {post.description}
-          </p>
-        )}
-        <p className="flex flex-wrap gap-x-3 gap-y-1 text-base text-mist-600">
-          <span>{post.author.name}</span>
-          <span aria-hidden>·</span>
-          <time dateTime={post.date || post._createdAt}>
-            {formatDate(post.date || post._createdAt, lang)}
-          </time>
-          <span aria-hidden>·</span>
-          <span>{readTime(toPlainText(post.body))}</span>
-        </p>
+        </div>
+        <Image
+          src={post.mainImage.image}
+          alt={post.mainImage.alt || ""}
+          width={1280}
+          height={960}
+          sizes="(max-width: 768px) 100vw, 540px"
+          loading="eager"
+          fetchPriority="high"
+          placeholder={post.mainImage.lqip ? "blur" : "empty"}
+          blurDataURL={post.mainImage.lqip}
+          className="aspect-4/3 w-full rounded-[24px_clamp(80px,12vw,170px)] object-cover"
+        />
       </header>
-      <div className="px-4 sm:px-8">
-        <div className="relative aspect-video max-h-[70vh] w-full overflow-hidden rounded-3xl bg-mist-200">
-          <Image
-            src={post.mainImage.image}
-            alt={post.mainImage.alt || ""}
-            placeholder={post.mainImage.lqip ? "blur" : "empty"}
-            blurDataURL={post.mainImage.lqip || ""}
-            fill
-            sizes="100vw"
-            loading="eager"
-            fetchPriority="high"
-            className="object-cover"
-          />
-        </div>
-      </div>
-      <article className="px-4 sm:px-8 pt-16">
-        <div className="mx-auto max-w-3xl">
-        {/* The body can be far taller than the viewport. The default
-            `amount: 0.15` reveal threshold can never be met for a very long
-            element (15% of its own height never fits on screen at once), so it
-            would stay invisible. `amount: "some"` fires as soon as any part
-            scrolls into view. */}
-        <Reveal viewport={{ once: true, amount: "some" }}>
-          <PortableTextRenderer value={post.body} />
-        </Reveal>
-        </div>
+      <article lang={post.locale} className="mx-auto w-full max-w-[42rem] *:first:mt-0 [&:lang(zh)_p]:leading-[1.85]">
+        <PortableTextRenderer value={post.body} />
       </article>
+      <p className="mx-auto mt-12 w-full max-w-[42rem] border-t-2 border-line pt-5">
+        <Link href="/blog" className={textLink}>
+          {t("allPosts")}
+        </Link>
+      </p>
     </main>
   );
 }

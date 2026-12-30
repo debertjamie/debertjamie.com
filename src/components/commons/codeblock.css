@@ -17,7 +17,7 @@
 }
 
 .code-block pre {
-    font-family: Monaco, Consolas, "Andale Mono", "Ubuntu Mono", monospace;
+    font-family: var(--font-mono);
     line-height: 1.6;
     tab-size: 4;
 }

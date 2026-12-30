@@ -11,6 +11,8 @@
     "posts": "Posts",
     "notes": "Notes"
   },
+  "allPosts": "All posts",
+  "allNotes": "All notes",
   "locale": {
     "en": "English",
     "zh-CN": "Simplified Chinese"

@@ -56,10 +56,10 @@ export function ImageComponent({ value }: { value: ImageValue }) {
   // horizontal strip. Inline body images render at their natural aspect ratio.
   if (value.openImage) {
     return (
-      <figure className="my-4">
+      <figure>
         <OpenImage
           caption={value.caption ?? value.alt}
-          buttonClass="rounded-sm"
+          buttonClass="rounded-lg"
           className="h-64 w-48 object-cover object-top-left"
           src={urlFor(source).url()}
           alt={value.alt ?? ""}
@@ -72,11 +72,7 @@ export function ImageComponent({ value }: { value: ImageValue }) {
           blurDataURL={urlFor(source).blur(10).quality(20).url()}
         />
         {value.caption && (
-          <figcaption className="text-sm text-mist-800/80 mt-2">
-            {value.caption.length > 10
-              ? `${value.caption.substring(0, 10)}...`
-              : value.caption}
-          </figcaption>
+          <figcaption className="mt-2 text-base leading-snug text-soft">{value.caption}</figcaption>
         )}
       </figure>
     );
@@ -84,9 +80,9 @@ export function ImageComponent({ value }: { value: ImageValue }) {
 
   // Inline blog image: fit the content column, preserve aspect ratio, no crop.
   return (
-    <figure className="my-4">
+    <figure className="my-8">
       <Image
-        className="rounded-sm h-auto w-full max-w-full duration-300"
+        className="h-auto w-full rounded-lg"
         src={urlFor(source).url()}
         alt={value.alt ?? ""}
         loading="lazy"
@@ -98,7 +94,7 @@ export function ImageComponent({ value }: { value: ImageValue }) {
         blurDataURL={urlFor(source).blur(10).quality(20).url()}
       />
       {value.caption && (
-        <figcaption className="text-sm text-mist-800/80 mt-2">
+        <figcaption className="mt-3 text-base leading-snug text-pretty text-soft">
           {value.caption}
         </figcaption>
       )}

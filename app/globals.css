@@ -11,6 +11,7 @@
    WebGL can't read these: also update home/globe.tsx. */
 @theme {
     --font-sans: var(--font-instrument), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: Monaco, Consolas, "Andale Mono", "Ubuntu Mono", monospace;
 
     --color-wall: var(--wall);
     --color-paper: #fbfcf8;

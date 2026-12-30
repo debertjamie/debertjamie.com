@@ -11,6 +11,8 @@
     "posts": "文章",
     "notes": "笔记"
   },
+  "allPosts": "所有文章",
+  "allNotes": "所有笔记",
   "locale": {
     "en": "英文",
     "zh-CN": "简体中文"
