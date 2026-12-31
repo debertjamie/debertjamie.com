@@ -1,5 +1,9 @@
 {
   "sanity": {
-    "gallery": "Pro tip: Click on an image to view it in full size"
+    "gallery": "Pro tip: Click on an image to view it in full size",
+    "spoiler": "Show spoiler"
+  },
+  "viewer": {
+    "close": "Close"
   }
 }

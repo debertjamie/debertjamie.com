@@ -1,200 +1,114 @@
 "use client";
 import { useT } from "next-i18next/client";
-import { useCallback, useEffect, useRef } from "react";
-import createGlobe, { type Globe } from "cobe";
+import { useEffect, useRef, type PointerEvent } from "react";
+import createGlobe, { type COBEOptions, type Globe as Cobe } from "cobe";
 import { useTheme } from "next-themes";
-import { LiveClock } from "./live-clock";
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
+const YOGYAKARTA = { id: "yogyakarta", location: [-7.765479212924204, 110.37173394417341] as [number, number], size: 0.05 };
 
-const southeastAsiaMarkers: Array<{
-  id: string;
-  location: [number, number];
-  size: number;
-}> = [
-  {
-    id: "yogyakarta",
-    location: [-7.765479212924204, 110.37173394417341],
-    size: 0.03,
-  },
-];
+// WebGL can't read the tokens in globals.css, so these repeat its colours as 0 to 1.
+const LIGHT: Partial<COBEOptions> = { dark: 0, baseColor: [0.95, 0.98, 0.93], glowColor: [0.86, 0.9, 0.83], mapBrightness: 1.6, markerColor: [0.91, 0.61, 0.07] };
+const DARK: Partial<COBEOptions> = { dark: 1, baseColor: [0.32, 0.42, 0.36], glowColor: [0.1, 0.15, 0.12], mapBrightness: 5, markerColor: [0.95, 0.71, 0.24] };
+
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 export function Globe() {
   const { t } = useT("home");
   const isDark = useTheme().resolvedTheme === "dark";
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const globeRef = useRef<Globe | null>(null);
-  const dragStartRef = useRef<{
-    x: number;
-    y: number;
-    phi: number;
-    theta: number;
-  } | null>(null);
-  const rotationRef = useRef({ phi: 2.75, theta: -0.15 });
-
-  const updateRotation = useCallback((phi: number, theta: number) => {
-    rotationRef.current = { phi, theta };
-    globeRef.current?.update({
-      phi,
-      theta,
-    });
-  }, []);
-
-  const handlePointerDown = useCallback((e: React.PointerEvent) => {
-    dragStartRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      phi: rotationRef.current.phi,
-      theta: rotationRef.current.theta,
-    };
-    e.currentTarget.setPointerCapture(e.pointerId);
-    if (canvasRef.current) canvasRef.current.style.cursor = "grabbing";
-  }, []);
-
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent) => {
-      if (!dragStartRef.current) return;
-
-      const deltaX = e.clientX - dragStartRef.current.x;
-      const deltaY = e.clientY - dragStartRef.current.y;
-      const nextPhi = dragStartRef.current.phi + deltaX / 180;
-      const nextTheta = clamp(dragStartRef.current.theta - deltaY / 220, -1, 1);
-
-      updateRotation(nextPhi, nextTheta);
-    },
-    [updateRotation],
-  );
-
-  const handlePointerUp = useCallback((e: React.PointerEvent) => {
-    dragStartRef.current = null;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    if (canvasRef.current) canvasRef.current.style.cursor = "grab";
-  }, []);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const globe = useRef<Cobe | null>(null);
+  const turn = useRef({ phi: 2.75, theta: -0.15 });
+  const drag = useRef<{ x: number; y: number; phi: number; theta: number } | null>(null);
 
   useEffect(() => {
-    if (!canvasRef.current) return;
+    const el = canvas.current;
+    if (!el) return;
 
-    const canvas = canvasRef.current;
-
-    const getSize = () => {
-      const width = canvas.clientWidth || 280;
-      return Math.min(Math.max(width, 220), 520);
+    const size = () => {
+      const width = el.clientWidth || 280;
+      return { width, height: width, devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2) };
     };
 
-    const getDpr = () =>
-      Math.min(window.devicePixelRatio || 1, window.innerWidth < 640 ? 1.8 : 2);
-
-    const globe = createGlobe(canvas, {
-      devicePixelRatio: getDpr(),
-      width: getSize(),
-      height: getSize(),
-      phi: rotationRef.current.phi,
-      theta: rotationRef.current.theta,
+    globe.current = createGlobe(el, {
+      ...size(),
+      ...turn.current,
       dark: 0,
       diffuse: 1.25,
-      scale: 1.08,
+      scale: 1.2,
       mapSamples: 18000,
-      mapBrightness: 1.4,
-      baseColor: [0.96, 0.98, 1],
-      markerColor: [0.1, 0.5, 0.25],
-      glowColor: [0.8, 0.8, 0.8],
-      offset: [0.08, -0.06],
+      mapBrightness: 1.6,
+      baseColor: [1, 1, 1],
+      markerColor: [1, 1, 1],
+      glowColor: [1, 1, 1],
       markerElevation: 0.01,
-      markers: southeastAsiaMarkers,
+      markers: [YOGYAKARTA],
     });
 
-    globeRef.current = globe;
+    // It only redraws when something changes. The map inside loads a moment
+    // later without saying so, so redraw for the first second.
+    let frame = 0;
+    const until = performance.now() + 1000;
+    const settle = (time: number) => {
+      globe.current?.update({});
+      if (time < until) frame = requestAnimationFrame(settle);
+    };
+    frame = requestAnimationFrame(settle);
 
-    let animationId = 0;
-    const resizeObserver = new ResizeObserver((entries) => {
-      const entry = entries[0];
-      if (!entry) return;
-
-      const nextWidth = Math.min(Math.max(entry.contentRect.width, 220), 520);
-      globeRef.current?.update({
-        devicePixelRatio: getDpr(),
-        width: nextWidth,
-        height: nextWidth,
-      });
-    });
-
-    resizeObserver.observe(canvas);
-
-    function animate() {
-      if (globeRef.current) {
-        globeRef.current.update({
-          phi: rotationRef.current.phi,
-          theta: rotationRef.current.theta,
-        });
-      }
-      animationId = requestAnimationFrame(animate);
-    }
-    animate();
-
-    requestAnimationFrame(() => {
-      if (canvasRef.current) {
-        canvasRef.current.style.opacity = "1";
-      }
-    });
+    const resize = new ResizeObserver(() => globe.current?.update(size()));
+    resize.observe(el);
 
     return () => {
-      cancelAnimationFrame(animationId);
-      resizeObserver.disconnect();
-      globeRef.current?.destroy();
-      globeRef.current = null;
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      globe.current?.destroy();
+      globe.current = null;
     };
   }, []);
 
-  // Keep the globe readable in both themes instead of a white ball on dark.
   useEffect(() => {
-    globeRef.current?.update(
-      isDark
-        ? { dark: 1, baseColor: [0.35, 0.37, 0.4], glowColor: [0.12, 0.13, 0.15], mapBrightness: 5, markerColor: [0.47, 0.81, 0.56] }
-        : { dark: 0, baseColor: [0.96, 0.98, 1], glowColor: [0.8, 0.8, 0.8], mapBrightness: 1.4, markerColor: [0.1, 0.5, 0.25] },
-    );
+    globe.current?.update(isDark ? DARK : LIGHT);
   }, [isDark]);
 
-  return (
-    <div className="flex w-full flex-col gap-4 px-2 sm:px-4 pt-4">
-      <div className="z-20 flex items-center justify-between gap-2 text-base">
-        <h2 className="flex items-center gap-2 font-medium text-mist-600">
-          <span className="inline-block size-2.5 rounded-full bg-current" aria-hidden />
-          {t("grid.globe_name")}
-        </h2>
-        <span className="text-sm text-mist-600 tabular-nums">
-          UTC+07:00 · <LiveClock />
-        </span>
-      </div>
+  function grab(event: PointerEvent) {
+    drag.current = { x: event.clientX, y: event.clientY, ...turn.current };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
 
-      <div className="relative mx-auto w-full max-w-72 sm:max-w-88 lg:max-w-104">
-        <canvas
-          ref={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className="relative z-10 size-full cursor-grab touch-none rounded-full opacity-0 transition-opacity duration-1000 ease-in-out"
-        />
-        {southeastAsiaMarkers.map((s) => (
-          <div
-            key={s.id}
-            className="absolute z-50 pointer-events-none bottom-[anchor(top)] left-[anchor(center)] -translate-x-1/2 -translate-y-2 transition-[opacity,filter]"
-            style={{
-              positionAnchor: `--cobe-${s.id}`,
-              opacity: `var(--cobe-visible-${s.id}, 0)`,
-              filter: `blur(calc((1 - var(--cobe-visible-${s.id}, 0)) * 8px))`,
-            }}
-          >
-            <span className="text-sm font-medium bg-mist-800 text-mist-50 px-2 py-0.5 rounded-2xl whitespace-nowrap">
-              {t("grid.globe_loc")}
-            </span>
-          </div>
-        ))}
-      </div>
+  function move(event: PointerEvent) {
+    const from = drag.current;
+    if (!from) return;
+    turn.current = {
+      phi: from.phi + (event.clientX - from.x) / 180,
+      theta: clamp(from.theta - (event.clientY - from.y) / 220, -1, 1),
+    };
+    globe.current?.update(turn.current);
+  }
+
+  const drop = () => {
+    drag.current = null;
+  };
+
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-70 md:max-w-none">
+      {/* touch-pan-y: a finger can still scroll the page past the globe. */}
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label={t("now.globe")}
+        onPointerDown={grab}
+        onPointerMove={move}
+        onPointerUp={drop}
+        onPointerCancel={drop}
+        className="size-full cursor-grab touch-pan-y active:cursor-grabbing"
+      />
+      {/* cobe publishes the marker as a CSS anchor and says when it faces us. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute bottom-[anchor(top)] left-[anchor(center)] -translate-x-1/2 -translate-y-2 rounded bg-ink px-2 py-0.5 text-base font-semibold whitespace-nowrap text-wall transition-opacity"
+        style={{ positionAnchor: `--cobe-${YOGYAKARTA.id}`, opacity: `var(--cobe-visible-${YOGYAKARTA.id}, 0)` }}
+      >
+        {t("now.place")}
+      </span>
     </div>
   );
 }

@@ -3,13 +3,23 @@
     "title": "I'm Debert Jamie",
     "description": "Undergraduate student at Universitas Gadjah Mada, Indonesia. I enjoy exploring the world of technology, from software engineering to machine learning. Fuelled by curiosity, a desire to learn, and a passion for problem-solving, I strive to create innovative solutions and contribute to the tech community."
   },
+  "photos": {
+    "sunrise": "Debert in profile, watching the sunrise over the hills",
+    "bike": "Debert holding a blue shared bike on a city street at night"
+  },
   "metadata": {
     "title": "About Me",
-    "description": "Hi! I'm Debert Jamie, an undergraduate student at Universitas Gadjah Mada with interests in software engineering, machine learning, and technology. I enjoy exploring new ideas, learning new skills, and contributing to the tech community." 
+    "description": "Hi! I'm Debert Jamie, an undergraduate student at Universitas Gadjah Mada with interests in software engineering, machine learning, and technology. I enjoy exploring new ideas, learning new skills, and contributing to the tech community."
   },
-  "scrapbook_title": "a little about me",
-  "scrapbook_hint": "Drag the stickers around. Hover or focus one to read its story.",
-  "scrapbook": {
+  "links": {
+    "cv": "Curriculum Vitae",
+    "now": "I'm Focusing On",
+    "projects": "My Projects"
+  },
+  "stories": {
+    "title": "A little about me",
+    "hint": "Choose an underlined word to read its story.",
+    "sentence": "Most of what I do starts with curiosity. In high school it drew me to {psychology|psychology}, and by my last year there, to the {webdev|web}. It's also why I spent my free time on a simple {discord|Discord bot}, and why I picked up {ml|machine learning} at university. Away from the code, I share what I know by {teaching|teaching math}, slow down by taking {camera|photos} around the city and campus, and keep {music|music} on through almost all of it.",
     "discord": "One of my first programming projects was a simple Discord bot that I created in my free time. It helped me understand the basics of programming, databases, and APIs.",
     "psychology": "During high school, I was interested in psychology and human behavior. I was fascinated by how people think and behave in different situations. Although I ended up not pursuing psychology as a career, I still find it interesting and like to read about it.",
     "webdev": "I started learning about web development during my last year of high school. So far I've learned about React, Next.js, and other web development technologies. I also created a simple website that will soon develop into this personal website.",
@@ -18,10 +28,16 @@
     "teaching": "I like to teach math topics like calculus and algebra. You can ask me math-related questions and I will answer them when I have time!",
     "music": "I like to listen to music while doing daily activities, from songs in the early 2000s to the latest songs. It helps me relax and clear my mind, although sometimes I get distracted and start humming along."
   },
-  "links": {
-    "cv": "Curriculum Vitae",
-    "now": "I'm Focusing On",
-    "projects": "My Projects"
+  "education": {
+    "title": "Education",
+    "school": "Universitas Gadjah Mada",
+    "period": "Jul 2024 - Present",
+    "degree": "Bachelor of Engineering in Information Engineering",
+    "highSchool": {
+      "school": "Cinta Budaya (Chong Wen) Senior High School",
+      "period": "Jul 2021 - May 2024",
+      "major": "Mathematics and Natural Sciences"
+    }
   },
   "experience": {
     "title": "Experience and Extracurricular Activities",
@@ -36,7 +52,7 @@
         "period": "Mar 2026 - Present",
         "position": "Web Developer",
         "company": "BREATHE Laboratory, Department of Electrical and Information Engineering, Universitas Gadjah Mada",
-        "description": "Engineered a high-performance website utilizing static generation and asset optimization techniques, resulting in sub-second page load speeds reaching as low as 300 miliseconds across high-volume publication archives. Designed responsive, accessible user interface components and optimized resource load times by leveraging server-side rendering and intelligent asset caching."
+        "description": "Engineered a high-performance website utilizing static generation and asset optimization techniques, resulting in sub-second page load speeds reaching as low as 300 milliseconds across high-volume publication archives. Designed responsive, accessible user interface components and optimized resource load times by leveraging server-side rendering and intelligent asset caching."
       },
       "labassistant": {
         "period": "Feb 2026 - Jun 2026",
@@ -67,25 +83,37 @@
   "stats": {
     "title": "Right now",
     "wakatime": {
-      "languages": "Used Languages",
+      "languages": "Used languages",
+      "hours": "{{hours}} h",
       "empty": "Coding stats are unavailable right now."
     },
     "github": {
-      "title": "GitHub Contributions",
+      "title": "GitHub contributions",
       "total": "{{count}} in the last year",
       "day": "{{count}} on {{date}}",
-      "empty": "GitHub stats are unavailable right now."
+      "empty": "GitHub stats are unavailable right now.",
+      "help": "Contributions per day. Use the arrow keys to read a day.",
+      "less": "Less",
+      "more": "More",
+      "table": "Show the numbers by month",
+      "month": "Month",
+      "count": "Contributions"
     },
     "spotify": {
       "title": "Listening to",
-      "error": "An error occured while fetching tracks. Please try again later.",
+      "link": "Listen on Spotify",
+      "error": {
+        "header": "No answer from Spotify",
+        "description": "An error occurred while fetching tracks. Please try again later."
+      },
       "noTracks": {
         "header": "Seems quiet in here...",
         "description": "No songs playing currently."
-      }
+      },
+      "cover": "Cover of {{album}}"
     },
     "aqi": {
-      "header": "Air Quality Index - Yogyakarta",
+      "header": "Air Quality Index, Yogyakarta",
       "classification": {
         "good": "Good",
         "moderate": "Moderate",
@@ -95,7 +123,7 @@
         "hazardous": "Hazardous"
       },
       "unknown": "No Data",
-      "updated": "Last Updated"
+      "updated": "Last updated {{time}}"
     },
     "quote": "You are the first chapter of your own. Embrace what you have, love what you do, and appreciate yourself. Treat every moment as a gift, be the best version of yourself. May your journey be filled with the promise of distant horizons."
   }

@@ -48,9 +48,10 @@ export type PostType = {
 };
 
 export type NowType = {
-  _id: string;
+  lang: string;
+  _updatedAt: string;
   content: PortableTextBlock[];
-  date: string;
+  highlights: { _key: string; label: string; title: string; note?: string }[] | null;
 };
 
 export type NoteType = {

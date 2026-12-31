@@ -22,6 +22,8 @@ const prefix = [
   "thanks",
 ];
 
+const LONGEST = prefix.toSorted((a, b) => b.length - a.length).slice(0, 2);
+
 function useInterval(callback: () => void, delay: number | null) {
   const savedCallback = useRef<() => void>(callback);
 
@@ -77,7 +79,7 @@ function animationReducer(
       }
       const nextId = state.id + 1;
       if (nextId === prefix.length) {
-        return startOf(0);;
+        return startOf(0);
       }
       return startOf(nextId);
     }
@@ -130,30 +132,35 @@ export function Email() {
   // The address is the focal point of the page: anything before the @ works,
   // and the cycling prefix shows that instead of saying it.
   return (
-    <section
-      className="flex flex-col gap-6 px-4 sm:px-8 py-16 md:py-24 border-y border-mist-300"
-      onMouseEnter={handlePause}
-      onMouseLeave={handleResume}
-    >
-      <Link
-        href="mailto:hi@debertjamie.com"
-        className="w-fit max-w-full text-[clamp(1.75rem,6vw,5rem)] font-semibold tracking-tight leading-tight underline decoration-4 decoration-accent-mark underline-offset-[0.2em] transition-colors hover:text-accent-text"
-        onFocus={handlePause}
-        onBlur={handleResume}
-      >
-        <span className="sr-only">Email hi@debertjamie.com</span>
-        <span aria-hidden className="break-all">
-          <span className="text-mist-600">{displayMessage}</span>
-          <span className="whitespace-nowrap">@debertjamie.com</span>
-        </span>
-      </Link>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-lg text-mist-700">
-        <p>{t("email")}</p>
+    <section onMouseEnter={handlePause} onMouseLeave={handleResume}>
+      {/* The longest prefixes are laid out unseen in the same place, so the page below never moves. */}
+      <div className="grid items-end text-[max(29px,9vw)] leading-[1.2] font-semibold tracking-[-0.045em] wrap-anywhere sm:text-[clamp(2.75rem,6.4vw,5.5rem)]">
+        {LONGEST.map((text) => (
+          <span key={text} aria-hidden className="invisible col-start-1 row-start-1">
+            {text}
+            <span className="whitespace-nowrap">@debertjamie.com</span>
+          </span>
+        ))}
+        <Link
+          href="mailto:hi@debertjamie.com"
+          className="col-start-1 row-start-1 w-fit max-w-full underline decoration-marigold decoration-[0.06em] underline-offset-[0.16em] [text-decoration-skip-ink:none] hover:text-leaf active:opacity-70"
+          onFocus={handlePause}
+          onBlur={handleResume}
+        >
+          <span className="sr-only">Email hi@debertjamie.com</span>
+          <span aria-hidden>
+            <span className="text-leaf">{displayMessage}</span>
+            <span className="whitespace-nowrap">@debertjamie.com</span>
+          </span>
+        </Link>
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-1">
+        <p className="text-xl">{t("email")}</p>
         {!reduced && (
           <button
             type="button"
             onClick={() => setStopped((s) => !s)}
-            className="inline-flex items-center gap-2 py-2 text-base font-medium text-mist-600 hover:text-mist-900"
+            className="inline-flex min-h-11 items-center gap-2 underline decoration-line decoration-2 underline-offset-6 hover:text-leaf hover:decoration-current active:opacity-70"
           >
             {stopped ? <Play className="size-4" aria-hidden /> : <Pause className="size-4" aria-hidden />}
             {stopped ? t("animation.play") : t("animation.pause")}

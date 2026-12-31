@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { useT } from "next-i18next/client";
 import { ExtendedLink as Link } from "@/src/components/commons/extendlink";
-import { StatusPage, primaryButton } from "@/src/components/commons/status-page";
+import { primaryButton, textLink } from "@/src/components/commons/link-styles";
+import { StatusPage } from "@/src/components/commons/status-page";
 
 // Catches runtime failures in any page (Sanity, Neon, or an external API
 // going down) and keeps the header and footer around the message.
@@ -25,10 +26,7 @@ export default function Error({
       <button type="button" onClick={() => retry()} className={primaryButton}>
         {t("error.retry")}
       </button>
-      <Link
-        href="/"
-        className="py-3 text-base font-semibold underline decoration-2 decoration-mist-400 underline-offset-8 hover:decoration-accent-text"
-      >
+      <Link href="/" className={textLink}>
         {t("notFound.cta")}
       </Link>
     </StatusPage>

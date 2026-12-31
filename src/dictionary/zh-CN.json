@@ -1,5 +1,9 @@
 {
   "sanity": {
-    "gallery": "小提示：点击图片可查看原图"
+    "gallery": "小提示：点击图片可查看原图",
+    "spoiler": "显示剧透"
+  },
+  "viewer": {
+    "close": "关闭"
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useT } from "next-i18next/client";
+import { GrowingOak } from "@/src/components/commons/growing-oak";
 
 export default function Loading() {
   const { t } = useT("layout");
@@ -16,24 +17,15 @@ export default function Loading() {
     return () => clearInterval(interval);
   }, [messages.length]);
 
-  const currentMessage = messages[messageIndex] ?? "Loading...";
-
   return (
-    <main
-      className="flex flex-col flex-1 justify-center gap-6 px-4 sm:px-8 py-32"
-      aria-busy="true"
-    >
-      <div className="flex gap-2" aria-hidden>
-        {[0, 150, 300].map((delay) => (
-          <span
-            key={delay}
-            className="size-3 rounded-full bg-mist-900 motion-safe:animate-pulse"
-            style={{ animationDelay: `${delay}ms` }}
-          />
-        ))}
-      </div>
-      <p className="text-2xl sm:text-4xl font-semibold tracking-tight text-mist-700" role="status">
-        {currentMessage}
+    // Fades in after a moment, so pages that open quickly don't flash it.
+    <main className="loading flex min-h-[70vh] flex-col items-center justify-center gap-8 px-4 py-24 text-center sm:px-8" aria-busy="true">
+      <p role="status" className="sr-only">
+        {t("loadingLabel")}
+      </p>
+      <GrowingOak />
+      <p className="text-[clamp(1.5rem,2.6vw,2.125rem)] leading-snug font-semibold tracking-[-0.018em] text-balance" aria-hidden>
+        {messages[messageIndex]}
       </p>
     </main>
   );

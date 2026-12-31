@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
   redirects: () => [
     { source: "/rss.xml", destination: "/feed.xml", permanent: true },
   ],
+  experimental: {
+    // Photo uploads: 20 MB (see src/lib/admin.ts) plus room for the form around it.
+    serverActions: { bodySizeLimit: "21mb" },
+    proxyClientMaxBodySize: "21mb",
+  },
   images: {
     // Custom loader bypasses the in-Worker /_next/image optimizer on Cloudflare.
     // Images are resized by their origin CDN (Sanity, Unsplash) or served

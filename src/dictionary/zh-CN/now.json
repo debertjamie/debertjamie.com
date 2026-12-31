@@ -7,5 +7,6 @@
     "title": "现在",
     "description": "简要介绍我目前的活动、项目和想法，我会定期更新。"
   },
+  "time": { "label": "日惹时间" },
   "lastUpdated": "最后更新时间：{{date}}"
 }

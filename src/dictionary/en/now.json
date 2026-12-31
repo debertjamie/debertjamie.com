@@ -7,5 +7,6 @@
     "title": "Now",
     "description": "A little insight into my current activities, projects, and thoughts that I update regularly."
   },
+  "time": { "label": "In Yogyakarta" },
   "lastUpdated": "Last updated: {{date}}"
 }

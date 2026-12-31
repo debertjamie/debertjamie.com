@@ -11,5 +11,6 @@
     "github": "Repository",
     "live": "Live Demo"
   },
+  "latest": "Latest Project, {{year}}",
   "notFound": "No projects yet."
 }

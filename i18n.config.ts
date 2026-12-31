@@ -20,6 +20,8 @@ const i18nConfig: I18nConfig = {
     "wechat",
   ],
   cookieName: "selectedLanguage",
+  // Development only: text edits show on refresh, without restarting the server.
+  reloadOnPrerender: true,
   resourceLoader: async (language, namespace) => {
     if (namespace !== "common") {
       const translations = await import(`./src/dictionary/${language}/${namespace}.json`);

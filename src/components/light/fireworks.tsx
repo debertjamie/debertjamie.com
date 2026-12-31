@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
-import usePrefersReducedMotion from "@/src/hooks/useReducedMotion";
+import { REDUCED_MOTION_QUERY } from "@/src/hooks/useReducedMotion";
 
 type Rocket = { x: number; y: number; vy: number; color: number };
 type Spark = { x: number; y: number; vx: number; vy: number; age: number; life: number; color: number };
 
-// Oak green (the accent) and gold; darker in light mode so the sparks show on near-white.
-const LIGHT_RGB = ["30, 120, 65", "196, 125, 0"];
-const DARK_RGB = ["120, 215, 150", "255, 200, 90"];
+// Marigold, rose and oak green. Dim in the dark theme, because light text sits on top.
+const DAY = ["217, 122, 0", "208, 80, 118", "52, 140, 92"];
+const NIGHT = ["142, 90, 16", "158, 68, 94", "43, 117, 73"];
 
 const ROCKET_GRAVITY = 300;
 const SPARK_GRAVITY = 45;
@@ -15,20 +15,22 @@ const DRAG = 1.8;
 
 const between = (min: number, max: number) => min + Math.random() * (max - min);
 
-export default function Fireworks({ paused }: { paused: boolean }) {
+// New Year, seen through the window: rockets climb, burst, then fall and fade.
+// Drawn behind the leaves and the wall, at one pixel per CSS pixel since it is far away.
+export default function Fireworks({ moving }: { moving: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reduced = usePrefersReducedMotion();
   // A ref, so pausing freezes the scene instead of restarting it.
-  const pausedRef = useRef(paused);
+  const movingRef = useRef(moving);
   useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
+    movingRef.current = moving;
+  }, [moving]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
 
+    const still = window.matchMedia(REDUCED_MOTION_QUERY).matches;
     let width = 0;
     let height = 0;
     let rockets: Rocket[] = [];
@@ -36,32 +38,23 @@ export default function Fireworks({ paused }: { paused: boolean }) {
     let nextLaunch = 0;
     let color = 0;
 
-    // Rockets start below the hero and slow to a stop in its upper part, above the name.
     const launch = () => {
-      const rise = height * between(0.65, 0.88);
+      const rise = height * between(0.4, 0.86);
       rockets.push({
-        x: width * between(0.12, 0.88),
+        x: width * between(0.34, 0.9),
         y: height,
         vy: -Math.sqrt(2 * ROCKET_GRAVITY * rise),
-        color: color++ % 2,
+        color: color++ % DAY.length,
       });
     };
 
     const burst = (x: number, y: number, tint: number) => {
-      const reach = Math.min(width, height) * between(0.2, 0.32);
-      const count = width < 640 ? 64 : 120;
+      const reach = Math.min(width, height) * between(0.22, 0.34);
+      const count = width < 640 ? 64 : 110;
       for (let i = 0; i < count; i++) {
         const angle = (i / count) * Math.PI * 2;
         const v = reach * DRAG * between(0.35, 1);
-        sparks.push({
-          x,
-          y,
-          vx: Math.cos(angle) * v,
-          vy: Math.sin(angle) * v,
-          age: 0,
-          life: between(1.4, 2.4),
-          color: tint,
-        });
+        sparks.push({ x, y, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v, age: 0, life: between(1.6, 2.8), color: tint });
       }
     };
 
@@ -92,33 +85,29 @@ export default function Fireworks({ paused }: { paused: boolean }) {
     };
 
     const draw = () => {
-      const rgb = document.documentElement.classList.contains("dark") ? DARK_RGB : LIGHT_RGB;
+      const rgb = document.documentElement.classList.contains("dark") ? NIGHT : DAY;
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = "round";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 3.5;
       for (const r of rockets) {
         ctx.strokeStyle = `rgba(${rgb[r.color]}, 0.6)`;
-        trail(r.x, r.y, 0, r.vy * 0.05);
+        trail(r.x, r.y, 0, r.vy * 0.07);
       }
       for (const s of sparks) {
         ctx.strokeStyle = `rgba(${rgb[s.color]}, ${1 - (s.age / s.life) ** 2})`;
-        trail(s.x, s.y, s.vx * 0.16, s.vy * 0.16);
+        trail(s.x, s.y, s.vx * 0.3, s.vy * 0.3);
       }
     };
 
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Reduced motion: a still picture of open bursts, no animation loop.
-      if (reduced) {
+      width = canvas.width = canvas.clientWidth;
+      height = canvas.height = canvas.clientHeight;
+      // Reduced motion: a still picture of open bursts.
+      if (still) {
         sparks = [];
-        burst(width * 0.2, height * 0.28, 0);
-        burst(width * 0.55, height * 0.2, 1);
-        burst(width * 0.84, height * 0.32, 0);
+        burst(width * 0.78, height * 0.24, 0);
+        burst(width * 0.48, height * 0.42, 1);
+        burst(width * 0.82, height * 0.66, 2);
         for (let i = 0; i < 14; i++) step(0.05);
       }
       draw();
@@ -128,7 +117,7 @@ export default function Fireworks({ paused }: { paused: boolean }) {
     resizeObserver.observe(canvas);
     resize();
 
-    if (reduced) {
+    if (still) {
       const themeObserver = new MutationObserver(draw);
       themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
       return () => {
@@ -137,49 +126,25 @@ export default function Fireworks({ paused }: { paused: boolean }) {
       };
     }
 
-    let frame = 0;
-    let last = 0;
-    let visible = true;
-
-    const tick = (time: number) => {
-      const dt = pausedRef.current ? 0 : Math.min(Math.max(time - last, 0) / 1000, 0.05);
+    let last = performance.now();
+    let frame = requestAnimationFrame(function tick(time) {
+      const dt = movingRef.current ? Math.min(Math.max(time - last, 0) / 1000, 0.05) : 0;
       last = time;
       nextLaunch -= dt;
       if (nextLaunch <= 0) {
         launch();
-        nextLaunch = between(1.1, 2.2);
+        nextLaunch = between(1.3, 2.4);
       }
       step(dt);
       draw();
       frame = requestAnimationFrame(tick);
-    };
-
-    const start = () => {
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
-    };
-
-    const viewObserver = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting === visible) return;
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else cancelAnimationFrame(frame);
     });
-    viewObserver.observe(canvas);
-    start();
 
     return () => {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
-      viewObserver.disconnect();
     };
-  }, [reduced]);
+  }, []);
 
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 h-full w-full"
-    />
-  );
+  return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full blur-[1px]" />;
 }

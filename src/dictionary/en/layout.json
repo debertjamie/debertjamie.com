@@ -3,6 +3,7 @@
     "title": "Debert Jamie",
     "description": "Hello! I'm Debert, a third year undergraduate student learning about life and technology. Welcome to my internet home where I share my thoughts and projects."
   },
+  "loadingLabel": "Loading",
   "loading": [
     "Searching the components...",
     "Stargazing in Earth...",
@@ -12,7 +13,7 @@
     "Keep calm and keep being cool"
   ],
   "error": {
-    "title": "An Error Occured",
+    "title": "An Error Occurred",
     "description": "We will fix this as soon as possible! In the meantime, please try again later.",
     "retry": "Try Again"
   },

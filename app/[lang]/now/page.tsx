@@ -1,22 +1,18 @@
 import { alternates } from "@/src/lib/seo";
 import { getT } from "@/src/lib/i18n-server";
 import type { Metadata } from "next";
-import { PortableText } from "@portabletext/react";
-import type { ComponentProps } from "react";
 import { nowQuery } from "@/src/lib/sanity/query";
 import { sanityFetch } from "@/src/lib/sanity/client";
 import { PortableTextRenderer } from "@/src/components/sanity/portableText";
 import { PageHeader } from "@/src/components/commons/page-header";
-
-type NowData = {
-  _updatedAt: string;
-  content: ComponentProps<typeof PortableText>["value"];
-};
+import { Time } from "@/src/components/now/time";
+import { toPlainText, type NowType } from "@/src/lib/blog";
 
 function formatDate(date: string, locale: string = "en-GB") {
   const options: Intl.DateTimeFormatOptions = {
     year: "numeric",
     month: "long",
+    timeZone: "Asia/Jakarta",
   };
   return new Date(date).toLocaleDateString(locale, options);
 }
@@ -70,25 +66,46 @@ export async function generateMetadata({
 export default async function Now({ params }: PageProps<"/[lang]/now">) {
   const { lang } = await params;
   const { t } = await getT("now", { lng: lang });
-  const nowData: NowData = await sanityFetch({
+  const now: NowType = await sanityFetch({
     query: nowQuery,
+    qParams: { lang },
     tags: ["now"],
   });
 
+  // Blank lines from the editor are dropped, so the spacing stays even.
+  const content = now.content.filter((block) => block._type !== "block" || toPlainText([block]).trim());
+  const fact = "border-t-2 border-line pt-5 pb-6";
+
   return (
-    <main className="flex flex-col pb-16">
-      <PageHeader title={t("hero.title")} description={t("hero.description")}>
-        {/* A now page is only useful if it is fresh, so the date sits up top. */}
-        <p className="flex items-center gap-2 text-lg font-medium text-mist-700">
-          <span className="size-2.5 rounded-full bg-accent-mark" aria-hidden />
-          {t("lastUpdated", { date: formatDate(nowData._updatedAt, lang) })}
-        </p>
-      </PageHeader>
-      <section className="px-4 sm:px-8 py-16 border-t border-mist-300">
-        <div className="max-w-3xl md:ml-[calc(100%/12*4)]">
-          <PortableTextRenderer value={nowData.content} />
+    <main className="flex flex-col pb-[clamp(88px,17vh,176px)]">
+      <PageHeader title={t("hero.title")} description={t("hero.description")} />
+      <div className="grid items-start gap-x-[clamp(32px,7vw,110px)] gap-y-12 px-4 sm:px-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <div>
+          {/* The first line is the headline, on Home too. */}
+          <div
+            lang={now.lang}
+            className="max-w-[36em] [&_p]:mb-5 [&_p]:tracking-normal [&>p:first-child]:mb-7 [&>p:first-child]:text-[clamp(1.75rem,3.2vw,2.625rem)] [&>p:first-child]:leading-[1.2] [&>p:first-child]:font-semibold [&>p:first-child]:tracking-[-0.02em] [&>p:first-child]:text-balance"
+          >
+            <PortableTextRenderer value={content} />
+          </div>
+          <p className="mt-7 text-soft">{t("lastUpdated", { date: formatDate(now._updatedAt, lang) })}</p>
         </div>
-      </section>
+        <ul>
+          <li className={fact}>
+            <p className="text-soft">{t("time.label")}</p>
+            <Time />
+          </li>
+          {now.highlights?.map(({ _key, label, title, note }) => (
+            <li key={_key} lang={now.lang} className={fact}>
+              <p className="text-soft">{label}</p>
+              <h2 className="mt-1 mb-2 text-[clamp(1.75rem,2.8vw,2.375rem)] leading-[1.2] font-semibold tracking-[-0.02em] text-balance wrap-break-word">
+                {title}
+              </h2>
+              {note && <p className="text-pretty whitespace-pre-line">{note}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
     </main>
   );
 }

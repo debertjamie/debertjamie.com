@@ -1,12 +1,20 @@
 {
   "header": {
     "title": "WeChat",
-    "description": "Where the flowers bloom and the bees buzz. Scan the QR code to connect with me on WeChat!"
+    "description": "Scan the QR code to add me on WeChat.",
+    "tree": "There's a QR code hidden in this tree. Scan it to add me on WeChat."
   },
   "seasons": { "label": "Pick a season", "spring": "Spring", "summer": "Summer", "autumn": "Autumn", "winter": "Winter" },
+  "lines": {
+    "spring": "The flowers are out and the bees are busy.",
+    "summer": "Full green, and plenty of shade.",
+    "autumn": "The leaves are turning.",
+    "winter": "Snow on the branches, but the door is open."
+  },
   "actions": { "showQr": "Show QR code", "showTree": "Back to the tree" },
   "instructions": {
     "tree": "Tap the tree to view the QR code",
-    "qr": "Let's be friends on WeChat!"
+    "qr": "Let's be friends on WeChat!",
+    "phone": "On your phone? Take a screenshot, then open it in WeChat's Scan."
   }
 }

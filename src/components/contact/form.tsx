@@ -3,6 +3,7 @@ import { useT } from "next-i18next/client";
 import { ChevronDown } from "lucide-react";
 import { useId, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
+import { field, submitButton } from "../commons/link-styles";
 
 enum Form {
   Initial,
@@ -31,9 +32,6 @@ const initialFormData: FormDataProps = {
   subject: "",
   message: "",
 };
-
-const fieldClass =
-  "block w-full rounded-xl border border-mist-300 bg-mist-100 px-4 py-3 text-lg placeholder:text-mist-500 transition-colors hover:border-mist-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-mark";
 
 export function EmailForm() {
   const { t } = useT("contact");
@@ -98,8 +96,8 @@ export function EmailForm() {
           : t("form.submit.partial");
 
   return (
-    <section className="flex flex-col gap-8">
-      <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight">{t("form.title")}</h2>
+    <section>
+      <h2 className="mb-7 text-[clamp(1.875rem,3.4vw,2.875rem)] leading-tight font-semibold tracking-[-0.022em]">{t("form.title")}</h2>
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <div className="absolute left-[-9999px] size-px overflow-hidden" aria-hidden>
           <label>
@@ -109,12 +107,12 @@ export function EmailForm() {
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-name`} className="text-base font-medium">
+            <label htmlFor={`${id}-name`} className="font-semibold">
               {t("form.label.name")}
             </label>
             <input
               id={`${id}-name`}
-              className={fieldClass}
+              className={field}
               type="text"
               autoComplete="name"
               placeholder={t("form.placeholder.name")}
@@ -125,12 +123,12 @@ export function EmailForm() {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor={`${id}-email`} className="text-base font-medium">
+            <label htmlFor={`${id}-email`} className="font-semibold">
               {t("form.label.email")} *
             </label>
             <input
               id={`${id}-email`}
-              className={fieldClass}
+              className={field}
               type="email"
               autoComplete="email"
               placeholder={t("form.placeholder.email")}
@@ -143,13 +141,13 @@ export function EmailForm() {
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-subject`} className="text-base font-medium">
+          <label htmlFor={`${id}-subject`} className="font-semibold">
             {t("form.label.subject")} *
           </label>
           <div className="relative">
             <select
               id={`${id}-subject`}
-              className={`${fieldClass} appearance-none pr-12 cursor-pointer ${formData.subject ? "" : "text-mist-500"}`}
+              className={`${field} appearance-none pr-12 cursor-pointer ${formData.subject ? "" : "text-soft"}`}
               name="subject"
               value={formData.subject}
               onChange={handleChange}
@@ -159,24 +157,24 @@ export function EmailForm() {
                 {t("form.placeholder.subject")}
               </option>
               {subjectOptions.map((option) => (
-                <option key={option} value={option} className="text-mist-900">
+                <option key={option} value={option} className="text-ink">
                   {t(`form.subjects.${option}`)}
                 </option>
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-5 text-mist-600"
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 size-5 text-soft"
               aria-hidden
             />
           </div>
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor={`${id}-message`} className="text-base font-medium">
+          <label htmlFor={`${id}-message`} className="font-semibold">
             {t("form.label.message")} *
           </label>
           <textarea
             id={`${id}-message`}
-            className={`${fieldClass} resize-y min-h-40`}
+            className={`${field} resize-y min-h-40`}
             placeholder={t("form.placeholder.message")}
             name="message"
             maxLength={5000}
@@ -188,20 +186,20 @@ export function EmailForm() {
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <button
-            className="rounded-full bg-mist-900 text-mist-50 px-7 py-3 text-base font-semibold transition-colors enabled:hover:bg-accent enabled:hover:text-accent-ink enabled:active:scale-[0.98] disabled:bg-mist-300 disabled:text-mist-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-mark"
+            className={submitButton}
             type="submit"
             disabled={disabledSubmit}
           >
             {submitLabel}
           </button>
-          <p role="status" className="text-base">
+          <p role="status" className="font-semibold">
             {form.state === Form.Error && (
-              <span className="text-red-700 dark:text-red-400">
+              <span className="text-red-800 dark:text-red-200">
                 {form.message ?? t("form.error.other")}
               </span>
             )}
             {form.state === Form.Success && (
-              <span className="text-green-700 dark:text-green-400">{t("form.success")}</span>
+              <span className="text-leaf">{t("form.success")}</span>
             )}
           </p>
         </div>

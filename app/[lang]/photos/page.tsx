@@ -4,9 +4,8 @@ import type { Metadata } from "next";
 import { desc } from "drizzle-orm";
 import { db } from "@/src/lib/db";
 import { gallery } from "@/src/lib/db/schema";
-import { RevealSection } from "@/src/components/commons/reveal";
 import { PageHeader } from "@/src/components/commons/page-header";
-import { OpenImage as Image } from "@/src/components/commons/openimage";
+import { OpenImage } from "@/src/components/commons/openimage";
 
 export async function generateMetadata({
   params,
@@ -65,38 +64,45 @@ export default async function Gallery({
     .orderBy(desc(gallery.createdAt));
 
   return (
-    <main className="flex flex-col pb-16">
+    <main className="flex flex-col pb-[clamp(88px,17vh,176px)]">
       <PageHeader title={t("header.title")} description={t("header.description")} />
-      <RevealSection className="px-4 sm:px-8 pt-12 border-t border-mist-300">
-        {images.length === 0 ? (
-          <p className="py-16 text-xl text-mist-600">{t("empty")}</p>
-        ) : (
-          // Masonry keeps every photo at its own aspect ratio: no cropping.
-          <ul className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-3">
-            {images.map((img, i) => (
-              <li key={img.id} className="mb-3 break-inside-avoid">
-                <figure className="group flex flex-col gap-2">
-                  <div className="overflow-hidden rounded-2xl bg-mist-200">
-                    <Image
-                      src={img.url}
-                      alt={img.alt}
-                      caption={img.alt}
-                      width={img.width}
-                      height={img.height}
-                      unoptimized
-                      loading={i < 4 ? "eager" : undefined}
-                      className="w-full h-auto transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <figcaption className="px-1 text-sm text-mist-600 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                    {img.alt}
+      {images.length === 0 ? (
+        <p className="px-4 sm:px-8 text-xl">{t("empty")}</p>
+      ) : (
+        // Columns keep every photo in its own shape: no cropping.
+        <ul className="columns-1 gap-4 px-4 sm:columns-2 sm:px-8 lg:columns-3 xl:columns-4">
+          {images.map((img, i) => {
+            const name = inLanguage(img.alt, lang);
+            return (
+              <li key={img.id} className="mb-4 break-inside-avoid">
+                <figure className="group">
+                  <OpenImage
+                    src={img.url}
+                    alt={name}
+                    caption={name}
+                    width={img.width}
+                    height={img.height}
+                    sizes="(min-width: 1280px) 280px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    loading={i < 4 ? "eager" : "lazy"}
+                    buttonClass="w-full rounded-2xl"
+                    className="h-auto w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  />
+                  {/* Touch screens have no hover, so there the caption always shows. */}
+                  <figcaption className="px-1 pt-2 text-base leading-snug transition-opacity duration-200 pointer-fine:opacity-0 pointer-fine:group-has-focus-visible:opacity-100 pointer-fine:group-hover:opacity-100">
+                    {name}
                   </figcaption>
                 </figure>
               </li>
-            ))}
-          </ul>
-        )}
-      </RevealSection>
+            );
+          })}
+        </ul>
+      )}
     </main>
   );
+}
+
+// Captions are saved as "English | 中文". One without a Chinese part shows as it is.
+function inLanguage(text: string, lang: string) {
+  const [english, chinese] = text.split("|").map((part) => part.trim());
+  return lang === "zh-CN" ? chinese || english : english;
 }

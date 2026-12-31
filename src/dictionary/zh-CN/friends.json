@@ -8,11 +8,13 @@
     "description": "许多朋友让生活更加多彩！你可以在GitHub仓库中提出一个issue来请求交换友链。"
   },
   "empty": "暂无友链。",
+  "hint": "点亮一扇窗，认识一位朋友。",
   "info": {
     "cta": "在 GitHub 上提交 issue",
     "title": "让我们成为朋友吧！",
     "self": {
       "title": "友链交换信息",
+      "desc": "行远自迩，登高自卑。",
       "description": "你可以在GitHub仓库中提出一个issue来请求交换友链。",
       "conditions": [
         "请提供你的网站URL、网站的简要描述以及一个代表你网站的logo或图片。",

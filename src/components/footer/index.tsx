@@ -1,60 +1,35 @@
 "use client";
 import { useT } from "next-i18next/client";
 import { ExtendedLink as Link } from "../commons/extendlink";
-import { FOOTER_GROUP } from "../commons/constants";
-import { ExternalLink } from "lucide-react";
+import { LeavesSwitch } from "../light/leaves-switch";
 import { LocaleSwitch } from "./localeswitch";
 import { VisitorCount } from "./visitorcount";
 
+const linkClass =
+  "inline-flex min-h-11 items-center underline decoration-line decoration-2 underline-offset-6 hover:text-leaf hover:decoration-current active:opacity-70";
+
 export function Footer({ copyrightYear }: { copyrightYear: number }) {
   const { t } = useT("nav");
+
   return (
-    <footer className="grid md:grid-cols-2 border-t border-mist-300">
-      <div className="px-4 py-2 grid gap-y-6 md:border-r not-md:border-b border-mist-300">
-        <div className="flex justify-between flex-wrap gap-2">
-          <div>
-            <p className="text-3xl font-bold select-none">
-              <span className="text-mist-500 tracking-tight">debert</span>
-              <span className="text-mist-800 tracking-tight">jamie</span>
-            </p>
-            <p>{t("quote")}</p>
-          </div>
-          <div className="not-sm:ml-auto flex items-center">
-            <LocaleSwitch />
-          </div>
+    <footer className="mx-auto w-full max-w-306 px-4 sm:px-8">
+      <div className="flex flex-col gap-y-3 border-t-2 border-line pt-6 pb-10 text-[1.0625rem]">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p className="text-xl font-semibold">{t("quote")}</p>
+          <LocaleSwitch />
         </div>
-        <div className="space-y-1 pb-6">
-          <p>&#169; {copyrightYear} Debert Jamie Chanderson</p>
-          <div className="flex items-center text-base">
-            <Link href="/privacy" className="font-semibold">
-              {t("privacy")}
-            </Link>
-            <VisitorCount />
-          </div>
+        <div className="flex flex-wrap items-center gap-x-7">
+          <p className="mr-auto">&#169; {copyrightYear} Debert Jamie Chanderson</p>
+          <VisitorCount />
+          <LeavesSwitch />
+          {/* A plain link: the feed has no language prefix and isn't a page. */}
+          <a href="/feed.xml" type="application/rss+xml" className={linkClass}>
+            RSS
+          </a>
+          <Link href="/privacy" className={linkClass}>
+            {t("privacy")}
+          </Link>
         </div>
-      </div>
-      <div className="px-4 py-2 grid grid-cols-2 md:grid-cols-3 gap-y-2">
-        {FOOTER_GROUP.map((group, i) => (
-          <ul
-            key={i}
-            className={`grid h-fit gap-y-2 text-base font-semibold ${"name" in group[0] && "not-md:grid-cols-2 not-md:col-span-2"}`}
-          >
-            {group.map((link) => (
-              <li key={link.href}>
-                {"name" in link ? (
-                  <Link href={link.href} className="flex items-center gap-x-1">
-                    <span>{link.name}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </Link>
-                ) : (
-                  <Link href={link.href}>
-                    {t(link.label)}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-        ))}
       </div>
     </footer>
   );

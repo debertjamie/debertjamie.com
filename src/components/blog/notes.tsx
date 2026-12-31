@@ -1,5 +1,6 @@
 import { type TFunction } from "i18next";
 import { ExtendedLink as Link } from "../commons/extendlink";
+import { textLink } from "../commons/link-styles";
 import { notesQuery } from "@/src/lib/sanity/query";
 import { sanityFetch } from "@/src/lib/sanity/client";
 import type { NoteType } from "@/src/lib/blog";
@@ -45,39 +46,32 @@ export async function Notes({
   );
 
   if (groupNotes.length === 0) {
-    return <p className="px-4 sm:px-8 py-16 text-xl text-mist-600">{t("notFound")}</p>;
+    return <p className="text-xl">{t("notFound")}</p>;
   }
 
-  // One block per series: the series name is the heading, notes are rows.
+  // The series on the left, its notes on the right.
   return (
-    <div className="flex flex-col">
+    <ul>
       {groupNotes.map((group) => (
-        <section
+        <li
           key={group.series}
-          className="grid gap-6 md:grid-cols-12 px-4 sm:px-8 py-12 border-b border-mist-300"
+          className="grid gap-x-[clamp(24px,4vw,56px)] gap-y-2.5 border-t-2 border-line py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]"
         >
-          <h2 className="md:col-span-4 md:sticky md:top-20 self-start text-3xl sm:text-4xl font-semibold tracking-tight text-balance break-keep">
+          <h2 className="text-[clamp(1.75rem,3.2vw,2.625rem)] leading-tight font-semibold tracking-[-0.022em] text-balance break-keep">
             {series[group.series as keyof typeof series] || group.series}
           </h2>
-          <ul className="md:col-span-8 flex flex-col">
+          <ul>
             {group.notes.map((note) => (
-              <li key={note._id} className="border-b border-mist-300 last:border-b-0">
-                <Link
-                  href={`/blog/notes/${note.slug}`}
-                  className="group grid gap-1 sm:grid-cols-[9rem_1fr] sm:gap-6 py-4"
-                >
-                  <span className="text-base text-mist-600 tabular-nums">
-                    {formatDate(note.date, locale)}
-                  </span>
-                  <span className="text-xl font-medium transition-colors group-hover:text-accent-text">
-                    {note.title}
-                  </span>
+              <li key={note._id} className="flex flex-wrap items-center gap-x-7 max-sm:py-2">
+                <span className="w-42.5 text-soft">{formatDate(note.date, locale)}</span>
+                <Link href={`/blog/notes/${note.slug}`} lang={note.locale} className={`${textLink} text-[1.375rem]`}>
+                  {note.title}
                 </Link>
               </li>
             ))}
           </ul>
-        </section>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

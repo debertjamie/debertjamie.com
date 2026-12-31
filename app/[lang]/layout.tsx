@@ -1,27 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { SN_Pro, Noto_Sans_SC } from "next/font/google";
+import { Instrument_Sans } from "next/font/google";
 import { I18nProvider } from "next-i18next/client";
 import { getResources, getT } from "@/src/lib/i18n-server";
 import i18nConfig from "../../i18n.config";
 import { Header } from "@/src/components/header";
+import { Sunlight } from "@/src/components/light/sunlight";
 import { Footer } from "@/src/components/footer";
 import { ThemeProvider } from "@/src/components/commons/theme-provider";
 
 import "../globals.css";
 import { Message } from "@/src/components/message";
 
-const snPro = SN_Pro({
-  variable: "--font-sn-pro",
-  subsets: ["latin-ext"],
-  fallback: ["serif"],
-});
-
-const notoSansSC = Noto_Sans_SC({
-  variable: "--font-noto-sans-sc",
-  preload: false,
-  weight: ["400", "700"],
-  fallback: ["serif"],
+// Chinese text uses the reader's own system font (see --font-sans in globals.css).
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument",
+  subsets: ["latin", "latin-ext"],
 });
 
 export async function generateMetadata({
@@ -104,10 +98,10 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${snPro.variable} ${lang === "zh-CN" ? notoSansSC.variable : ""} h-full antialiased`}
+      className={`${instrumentSans.variable} h-full overflow-x-hidden antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen text-lg bg-mist-50 text-mist-900 flex flex-col scrollbar-none">
+      <body className="min-h-screen overflow-x-clip text-lg flex flex-col">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -122,8 +116,11 @@ export default async function RootLayout({
             defaultNS={i18nConfig.defaultNS}
             fallbackLng={i18nConfig.fallbackLng}
           >
+            {/* Lets feed readers find the feed from any page. React moves it to <head>. */}
+            <link rel="alternate" type="application/rss+xml" title="Debert Jamie" href="/feed.xml" />
+            <Sunlight />
             <Header />
-            <div className="min-h-[calc(100vh-14.5rem)]">
+            <div className="mx-auto w-full max-w-306 flex-1">
               {children}
             </div>
             <Footer copyrightYear={new Date().getFullYear()} />
@@ -134,11 +131,11 @@ export default async function RootLayout({
   );
 }
 
-// Matches --color-mist-50 in each theme. Follows the OS setting, since the
+// Matches the default --wall in each theme. Follows the OS setting, since the
 // meta tag cannot see the in-page toggle.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#E3E7E8" },
-    { media: "(prefers-color-scheme: dark)", color: "#07090c" },
+    { media: "(prefers-color-scheme: light)", color: "#eaf0e4" },
+    { media: "(prefers-color-scheme: dark)", color: "#101815" },
   ],
 };

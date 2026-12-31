@@ -8,11 +8,13 @@
     "description": "Many friends make life more colourful! You can open an issue on the GitHub repository to request a link exchange."
   },
   "empty": "No friends listed yet.",
+  "hint": "Light a window to meet a friend.",
   "info": {
     "cta": "Open an issue on GitHub",
     "title": "Let's be friends!",
     "self": {
       "title": "Link exchange information",
+      "desc": "Great oaks from little acorns grow.",
       "description": "You can open an issue on the GitHub repository to request a link exchange.",
       "conditions": [
         "Please provide your website URL, a brief description of your website, and a logo or image to represent your website.",

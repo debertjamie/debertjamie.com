@@ -1,3 +1,4 @@
+import { Signature } from "@/src/components/commons/signature";
 import { alternates } from "@/src/lib/seo";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -6,7 +7,9 @@ import { sanityFetch } from "@/src/lib/sanity/client";
 import { formatDate, type NoteType } from "@/src/lib/blog";
 import { series } from "@/src/components/blog/notes";
 import { PortableTextRenderer } from "@/src/components/sanity/portableText";
-import { Reveal } from "@/src/components/commons/reveal";
+import { ExtendedLink as Link } from "@/src/components/commons/extendlink";
+import { textLink } from "@/src/components/commons/link-styles";
+import { getT } from "@/src/lib/i18n-server";
 
 export async function generateMetadata({
   params,
@@ -66,28 +69,34 @@ export default async function NotePage({
     notFound();
   }
 
+  const { t } = await getT("blog", { lng: lang });
+  const date = note.date || note._createdAt;
+
+  // Notes are short, so the title shares the text's column.
   return (
-    <main className="flex flex-col pb-24">
-      <header className="flex flex-col gap-5 px-4 sm:px-8 pt-16 pb-12 md:pt-24 max-w-5xl">
-        <p className="text-base font-medium text-mist-600">
-          {series[note.series as keyof typeof series] || note.series}
-        </p>
-        <h1 className="text-[clamp(2.5rem,6vw,5rem)] font-semibold tracking-tighter leading-[1.02] text-balance">
-          {note.title}
-        </h1>
-        <time dateTime={note.date || note._createdAt} className="text-base text-mist-600">
-          {formatDate(note.date || note._createdAt, lang)}
-        </time>
-      </header>
-      <article className="px-4 sm:px-8 pt-12 border-t border-mist-300">
-        <div className="mx-auto max-w-3xl">
-        {/* `amount: "some"` so a body taller than the viewport still reveals;
-            the default 0.15 threshold can never be met for very long content. */}
-        <Reveal viewport={{ once: true, amount: "some" }}>
+    <main className="px-4 pb-[clamp(88px,17vh,176px)] sm:px-8">
+      <article lang={note.locale} className="mx-auto w-full max-w-[42rem]">
+        <header className="border-b-2 border-line pt-12 pb-7 md:pt-16">
+          <h1 className="text-[clamp(2.375rem,5vw,3.75rem)] leading-[1.1] font-semibold tracking-[-0.022em] text-balance break-keep wrap-break-word [&:lang(zh)]:leading-[1.25]">
+            {note.title}
+          </h1>
+          <p className="mt-4 flex flex-wrap gap-x-4 gap-y-0.5 text-soft">
+            <span>{series[note.series as keyof typeof series] || note.series}</span>
+            <time dateTime={date} lang={lang}>
+              {formatDate(date, lang)}
+            </time>
+          </p>
+        </header>
+        <div className="pt-9 *:first:mt-0 [&:lang(zh)_p]:leading-[1.85]">
           <PortableTextRenderer value={note.content} />
-        </Reveal>
         </div>
+        <Signature className="mt-12 ml-auto block w-50" />
       </article>
+      <p className="mx-auto mt-12 w-full max-w-[42rem] border-t-2 border-line pt-5">
+        <Link href="/blog?tab=notes" className={textLink}>
+          {t("allNotes")}
+        </Link>
+      </p>
     </main>
   );
 }

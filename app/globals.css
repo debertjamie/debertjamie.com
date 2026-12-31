@@ -1,17 +1,44 @@
 @import "tailwindcss";
 
-/* Accent (oak green, from the motto in the footer). Canvas and WebGL can't read these: also update
-   home/globe.tsx (pin) and seasonal/fireworks.tsx.
-   accent:      solid surfaces (contact block, CTA hover)
-   accent-ink:  text placed on accent surfaces
-   accent-mark: small marks and charts (dots, globe pin); lighter in dark mode so it shows on near-black
-   accent-text: hover text and underlines; lighter in dark mode for AA contrast */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Oak light. The page is a wall in window light, with oak leaf shadows (the oak is from the footer motto).
+   wall:     page background; its shade follows the page's hour, set by components/light/sunlight.tsx
+   paper:    solid surfaces on the wall (fields, tiles)
+   ink/soft: main text / quieter text
+   leaf:     green, for actions, links and focus. leaf-ink is text on green
+   marigold: the sun. Marks the current page and what is live; too light for text
+   WebGL can't read these: also update home/globe.tsx. */
 @theme {
-    --color-accent: oklch(45% 0.085 152);
-    --color-accent-hover: oklch(51% 0.095 152);
-    --color-accent-ink: oklch(97% 0.02 150);
-    --color-accent-mark: oklch(45% 0.085 152);
-    --color-accent-text: oklch(45% 0.085 152);
+    --font-sans: var(--font-instrument), "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: Monaco, Consolas, "Andale Mono", "Ubuntu Mono", monospace;
+
+    --color-wall: var(--wall);
+    --color-paper: #fbfcf8;
+    --color-ink: #0d1a12;
+    --color-soft: #26372c;
+    --color-line: #14231a38;
+    --color-leaf: #15472a;
+    --color-leaf-ink: #f5faf4;
+    --color-marigold: #e79c12;
+}
+
+/* sunlight.tsx sets both themes' colours, so switching theme needs no script. */
+:root {
+    --wall: var(--wall-day, #eaf0e4);
+    --sun: var(--sun-day, #ffedae);
+}
+
+.dark {
+    --wall: var(--wall-night, #101815);
+    --sun: var(--sun-night, #3d5a4b);
+    --color-paper: #22302a;
+    --color-ink: #edf4ec;
+    --color-soft: #cddbd1;
+    --color-line: #edf4ec38;
+    --color-leaf: #b6eac7;
+    --color-leaf-ink: #0c1a12;
+    --color-marigold: #f3b63c;
 }
 
 * {
@@ -23,48 +50,485 @@
     display: none;
 }
 
+/* Where sideways scrolling is the only way to see the rest. */
+.thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: currentColor transparent;
+}
+
 .font-semibold:lang(zh-CN) {
     font-weight: 700;
 }
 
-/* Dark mode overrides — Tailwind v4 reads @theme tokens from :root,
-   so we override the same custom properties inside .dark to flip all
-   mist-* utilities to their dark equivalents without touching any JSX. */
-.dark {
-    --color-mist-50: oklch(0.13 0.01 250);
-    --color-mist-100: oklch(0.18 0.01 250);
-    --color-mist-200: oklch(0.22 0.012 250);
-    --color-mist-300: oklch(0.28 0.012 250);
-    --color-mist-400: oklch(0.38 0.01 250);
-    --color-mist-500: oklch(0.55 0.01 250);
-    --color-mist-600: oklch(0.70 0.008 250);
-    --color-mist-700: oklch(0.80 0.006 250);
-    --color-mist-800: oklch(0.90 0.004 250);
-    --color-mist-900: oklch(0.97 0.003 250);
-    --color-accent-mark: oklch(77% 0.11 152);
-    --color-accent-text: oklch(77% 0.11 152);
+/* The light, back to front: sunlit pane, two leaf shadows, then the wall again with a soft-edged window cut out. */
+.sunlight {
+    position: fixed;
+    inset: 0 0 auto;
+    /* Always the full screen, so it keeps its size when a phone's address bar hides or shows. */
+    height: 100lvh;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(112deg, var(--sky-low, var(--sun)) 18%, var(--sun) 48%, var(--sky-high, var(--sun)) 84%);
+    /* The window's shape depends on the screen, so the light fades in once it is drawn. */
+    opacity: 0;
+    transition: opacity 0.8s;
 }
 
-@keyframes shimmer {
-    0% {
-        transform: translateX(-100%);
-    }
+.sunlight[data-ready] {
+    opacity: 1;
+}
 
-    100% {
-        transform: translateX(100%);
+/* Home: a morning sky, from warm horizon to clear blue. */
+.sunlight[data-sky="morning"] {
+    --sky-low: #ffc09a;
+    --sky-high: #bfe0ec;
+}
+
+.dark .sunlight[data-sky="morning"] {
+    --sky-low: #6b4838;
+    --sky-high: #2f5670;
+}
+
+/* Christmas: a cold sky, so the snow stands out. */
+.sunlight[data-sky="christmas"] {
+    --sky-low: #dfe3ec;
+    --sun: #bcd6e2;
+    --sky-high: #a9c9de;
+}
+
+.dark .sunlight[data-sky="christmas"] {
+    --sky-low: #2b3641;
+    --sun: #213b49;
+    --sky-high: #1e3650;
+}
+
+/* New Year: an evening sky for the fireworks. */
+.sunlight[data-sky="newyear"] {
+    --sky-low: #f3c3a6;
+    --sun: #cfd0ee;
+    --sky-high: #a9c0e6;
+}
+
+.dark .sunlight[data-sky="newyear"] {
+    --sky-low: #442d3c;
+    --sun: #262f52;
+    --sky-high: #1b2849;
+}
+
+.sunlight i {
+    position: absolute;
+    inset: -14%;
+    background: center / cover no-repeat;
+    animation: sway-move ease-in-out infinite alternate, sway-turn ease-in-out infinite alternate;
+}
+
+.sunlight .near {
+    background-image: url("/assets/light/near-day.webp");
+    opacity: calc(0.6 * var(--leaves));
+    --move: 16px 9px;
+    --back: -16px -9px;
+    --turn: 1.1deg;
+    animation-duration: 7.5s, 8.5s;
+    animation-delay: -3.7s, -4.2s;
+}
+
+.sunlight .far {
+    background-image: url("/assets/light/far-day.webp");
+    opacity: calc(0.3 * var(--leaves));
+    --move: 22px -12px;
+    --back: -22px 12px;
+    --turn: 1.5deg;
+    animation-duration: 11.6s, 12.6s;
+    animation-delay: -5.8s, -6.3s;
+}
+
+.dark .sunlight .near {
+    background-image: url("/assets/light/near.webp");
+    opacity: calc(0.8 * var(--leaves));
+}
+
+.dark .sunlight .far {
+    background-image: url("/assets/light/far.webp");
+    opacity: calc(0.5 * var(--leaves));
+}
+
+/* Snow falls past the window. Each layer is one tile of flakes that moves down
+   by exactly its own height, so the loop has no visible seam. */
+.snow {
+    --flake: #fff;
+    position: absolute;
+    inset: calc(var(--tile) * -1) -40px 0;
+    opacity: var(--depth);
+    background-image:
+        radial-gradient(circle at 12% 13%, var(--flake) calc(var(--r) * 0.35), transparent var(--r)),
+        radial-gradient(circle at 61% 21%, var(--flake) calc(var(--r) * 0.2), transparent calc(var(--r) * 0.7)),
+        radial-gradient(circle at 88% 42%, var(--flake) calc(var(--r) * 0.3), transparent calc(var(--r) * 0.9)),
+        radial-gradient(circle at 39% 49%, var(--flake) calc(var(--r) * 0.15), transparent calc(var(--r) * 0.55)),
+        radial-gradient(circle at 19% 78%, var(--flake) calc(var(--r) * 0.2), transparent calc(var(--r) * 0.75)),
+        radial-gradient(circle at 72% 86%, var(--flake) calc(var(--r) * 0.35), transparent var(--r));
+    background-size: var(--wide) var(--tile);
+    animation: snow-fall linear infinite, snow-drift ease-in-out infinite alternate;
+}
+
+.snow:nth-of-type(1) {
+    --wide: 317px;
+    --tile: 433px;
+    --r: 6px;
+    --depth: 0.75;
+    animation-duration: 26s, 6s;
+}
+
+.snow:nth-of-type(2) {
+    --wide: 523px;
+    --tile: 619px;
+    --r: 11px;
+    --depth: 0.8;
+    animation-duration: 25s, 7.5s;
+}
+
+.snow:nth-of-type(3) {
+    --wide: 941px;
+    --tile: 877px;
+    --r: 21px;
+    --depth: 0.7;
+    animation-duration: 24s, 9s;
+}
+
+/* Dark theme: kept dim, because light text sits on top (4.5:1 at the brightest point). */
+.dark .snow {
+    --flake: #557284;
+    opacity: 1;
+}
+
+.sunlight[data-still] :is(i, b) {
+    animation-play-state: paused;
+}
+
+/* Drawn and blurred at quarter size, then scaled up: one sixteenth of the pixels to blur. */
+.sunlight svg {
+    position: absolute;
+    left: -60px;
+    top: -60px;
+    width: calc((100% + 120px) / 4);
+    height: calc((100% + 120px) / 4);
+    transform: scale(4);
+    transform-origin: 0 0;
+    will-change: transform;
+    filter: blur(calc(var(--edge) / 4));
+    opacity: 0.93;
+    fill: var(--wall);
+}
+
+/* Light theme: more wall over the leaves where people read, on the left. */
+.sunlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--wall) 58%, transparent) 40%, color-mix(in srgb, var(--wall) 10%, transparent) 86%);
+}
+
+@media (max-width: 760px) {
+    .sunlight::after {
+        background: color-mix(in srgb, var(--wall) 52%, transparent);
     }
 }
 
-.animate-shimmer {
-    animation: shimmer 2s infinite;
+/* Dark theme: no veil, except over the glow beside posts and notes. */
+.dark .sunlight::after {
+    background: var(--wall);
+    opacity: 0;
+    transition: opacity 1.4s;
+}
+
+.dark .sunlight[data-reading]::after {
+    opacity: 0.5;
+}
+
+@keyframes sway-move {
+    from {
+        translate: var(--back);
+    }
+
+    to {
+        translate: var(--move);
+    }
+}
+
+@keyframes snow-fall {
+    to {
+        translate: 0 var(--tile);
+    }
+}
+
+@keyframes snow-drift {
+    from {
+        transform: translateX(-18px);
+    }
+
+    to {
+        transform: translateX(18px);
+    }
+}
+
+@keyframes sway-turn {
+    from {
+        rotate: calc(var(--turn) * -1);
+    }
+
+    to {
+        rotate: var(--turn);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sunlight {
+        transition: none;
+    }
+
+    .sunlight :is(i, b) {
+        animation: none;
+    }
+}
+
+/* The signature (commons/signature.tsx): each stroke is drawn in turn once it is in view. */
+.signature mask path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 7.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .signature mask path {
+        visibility: hidden;
+        stroke-dasharray: 1 2;
+    }
+
+    .signature[data-written] mask path {
+        animation: sign var(--for) var(--start) ease-in-out both;
+    }
+}
+
+@keyframes sign {
+    from {
+        visibility: hidden;
+        stroke-dashoffset: 1;
+    }
+
+    1%,
+    to {
+        visibility: visible;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* The one big dark surface: leaf shadow on deep green, cut like a leaf. */
+.leaf-panel {
+    --color-ink: #f0f7ee;
+    --color-leaf: #b6eac7;
+    --color-leaf-ink: #0c1a12;
+    color: var(--color-ink);
+    border-radius: var(--cut, 32px clamp(96px, 15vw, 216px));
+    background:
+        linear-gradient(108deg, #1c5c3673 8%, #15472a73 52%, #0c301973),
+        url("/assets/light/near.webp") center / cover,
+        linear-gradient(108deg, #1c5c36 8%, #15472a 52%, #0c3019);
+}
+
+/* A photo opened from the page (commons/openimage.tsx). [data-on]: open, or on its way there.
+   The tint keeps the caption readable over any photo behind it. */
+.viewer {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: hidden;
+    padding: 80px 0 24px;
+    color: var(--color-ink);
+    background: none;
+}
+
+.viewer[open] {
+    display: grid;
+    place-items: center;
+}
+
+.viewer::backdrop {
+    background: none;
+}
+
+.viewer::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--wall) 66%, transparent);
+    /* Fades in at full strength: changing the blur itself redraws the page every frame. */
+    backdrop-filter: blur(14px);
+}
+
+.viewer::before,
+.viewer > button,
+.viewer figcaption {
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.viewer[data-on]::before,
+.viewer[data-on] > button,
+.viewer[data-on] figcaption {
+    opacity: 1;
+}
+
+html:has(.viewer[open]) {
+    overflow: hidden;
+}
+
+/* Nothing moves behind the photo, so the blur is drawn once. */
+html:has(.viewer[open]) .sunlight :is(i, b) {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .viewer::before,
+    .viewer > button,
+    .viewer figcaption {
+        transition: none;
+    }
+}
+
+/* Loading: an oak grows (commons/growing-oak.tsx) while the sun crosses once for each message (3s, see loading.tsx). */
+.loading {
+    animation: appear 0.3s 0.3s backwards;
+}
+
+/* The drawing ends at the ground, so the sun sets behind it. */
+.oak {
+    overflow: hidden;
+}
+
+.oak .sun {
+    transform-origin: 120px 131px;
+    animation: sun-cross 3s -0.7s ease-in-out infinite;
+}
+
+.oak .trunk,
+.oak .branch {
+    stroke-dasharray: 1;
+}
+
+.oak .trunk {
+    animation: grow-trunk 6s 0.3s backwards;
+}
+
+.oak .branch {
+    animation: grow-branch 1.2s var(--at) ease-out backwards;
+}
+
+.oak .leaf {
+    animation: open-leaf 0.7s var(--at) cubic-bezier(0.3, 1.3, 0.6, 1) backwards;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes sun-cross {
+    from {
+        rotate: -100deg;
+    }
+
+    to {
+        rotate: 100deg;
+    }
+}
+
+/* A sprout within the first second, then slowly up. */
+@keyframes grow-trunk {
+    from {
+        stroke-dashoffset: 1;
+        animation-timing-function: ease-out;
+    }
+
+    18% {
+        stroke-dashoffset: 0.68;
+    }
+}
+
+@keyframes grow-branch {
+    from {
+        stroke-dashoffset: 1;
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+}
+
+@keyframes open-leaf {
+    from {
+        scale: 0;
+    }
+}
+
+/* The full-grown tree, with the sun at noon. */
+@media (prefers-reduced-motion: reduce) {
+    .oak * {
+        animation: none !important;
+    }
+}
+
+.story {
+    animation: unfold 0.25s ease-out;
+}
+
+@keyframes unfold {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .story {
+        animation: none;
+    }
 }
 
 @layer base {
+    body {
+        background: var(--wall);
+        color: var(--color-ink);
+        font-weight: 500;
+    }
+
+    .dark body {
+        font-weight: 400;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-leaf);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
     button:not(:disabled),
     [role="button"],
     summary {
         cursor: pointer;
     }
+
     button:disabled {
         cursor: not-allowed;
     }

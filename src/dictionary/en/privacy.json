@@ -1,12 +1,12 @@
 {
   "metadata": {
     "title": "Privacy Policy",
-    "description": "What this site collects, and what it doesn't. Last updated: 13th October 2026"
+    "description": "What this site collects, and what it doesn't. Last updated: 31st December 2026"
   },
   "contents": "On this page",
   "header": {
     "title": "Privacy Policy",
-    "updated": "Last updated: 13th October 2026",
+    "updated": "Last updated: 30th December 2026",
     "description": "A short, honest summary of what this personal site does with data. It is not legal advice."
   },
   "sections": {
@@ -19,12 +19,12 @@
       "body": "The site keeps an anonymous, all-time count of visits, shown in the footer. The count is a single number. It is not tied to who you are, and no profile is built about you. My legitimate interest is showing a simple visit count while preventing it from being inflated by abuse."
     },
     "session": {
-      "title": "Session storage",
-      "body": "To avoid counting the same visit twice, your browser stores a small flag in sessionStorage for the current tab session. It contains no personal information and is cleared when you close the tab."
+      "title": "Browser storage",
+      "body": "To avoid counting the same visit twice, your browser stores a small flag in sessionStorage for the current tab session. It contains no personal information and is cleared when you close the tab. If you change the theme or pause the leaves, your browser also remembers that choice in localStorage until you clear this site's data. It is never sent to me."
     },
     "ip": {
       "title": "IP addresses and rate limiting",
-      "body": "When the visit count is incremented, your IP address is converted into a keyed hash (HMAC-SHA256, combined with the current date) to rate-limit abuse. The raw IP is never stored or logged by this site. The hash is stored temporarily in the site's Durable Object storage and deleted within 60 seconds. It is used for nothing else."
+      "body": "When the visit count is incremented, your IP address is converted into a keyed hash (HMAC-SHA256, combined with the current date) to rate-limit abuse. The counter never stores the raw IP. The hash is stored temporarily in the site's Durable Object storage, and deleted when the first visit after 60 seconds is counted. It is used for nothing else. Separately, Cloudflare keeps short-term request logs that help me find errors and trace spam. These can include IP addresses and are deleted within 7 days."
     },
     "analytics": {
       "title": "Analytics",
@@ -40,7 +40,7 @@
     },
     "thirdparties": {
       "title": "Third-party services",
-      "body": "Pages and media are served through Cloudflare (hosting, security, analytics), Sanity (content and images), and Neon (database). The contact form uses StaticForms, and the admin area uses Clerk. The \"now playing\" feature is fetched from Spotify by this site's server using my own account, so your browser never contacts Spotify and no visitor data is sent to it. These providers may process request data such as IP addresses to deliver their services and keep standard logs under their own privacy policies."
+      "body": "Pages and media are served through Cloudflare (hosting, security, analytics), Sanity (content and images), and Neon (database). The contact form uses StaticForms, and the admin area uses Clerk. The \"now playing\" details are fetched from Spotify by this site's server using my own account, but while a song is playing, your browser loads its album cover from Spotify's image server. On the homepage and the Friends page, some avatars load from my friends' own websites. As with any image on the web, those servers can see your IP address. These providers may process request data such as IP addresses to deliver their services and keep standard logs under their own privacy policies."
     },
     "noads": {
       "title": "No ads, no selling",
@@ -48,7 +48,7 @@
     },
     "yourrights": {
       "title": "Your rights",
-      "body": "Depending on where you live (for example under the GDPR, UK GDPR, or Indonesia's Personal Data Protection Law), you may have the right to access, correct, delete, or object to the processing of personal data about you. Aside from contact-form messages, this site stores nothing that identifies you, but you're welcome to email me at hi@debertjamie.com and I'll respond to any request."
+      "body": "Depending on where you live (for example under the GDPR, UK GDPR, or Indonesia's Personal Data Protection Law), you may have the right to access, correct, delete, or object to the processing of personal data about you. Aside from contact-form messages and the short-term logs described above, this site stores nothing that identifies you, but you're welcome to email me at hi@debertjamie.com and I'll respond to any request."
     },
     "questions": {
       "title": "Changes and questions",

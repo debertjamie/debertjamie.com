@@ -13,16 +13,20 @@ type calloutType = {
 
 export function BlockQuoteComponent({ value }: blockquoteType) {
   return (
-    <blockquote className="border-l-4 border-accent-mark bg-mist-100 px-5 py-3 my-6 rounded-r-xl text-lg">
-      <span>{value.quote}</span>
+    <blockquote className="relative my-8 pl-9 text-[1.375rem] leading-normal font-semibold text-pretty before:absolute before:left-0 before:top-1 before:text-6xl before:leading-none before:text-leaf before:content-['“']">
+      {value.quote}
     </blockquote>
   );
 }
 
 export function CalloutComponent({ value }: calloutType) {
   return (
-    <div className="flex items-center gap-2 bg-mist-100 px-4 py-2 my-4 rounded-md">
-      <span className="text-2xl">{value.icon}</span>
+    <div className="my-7 flex items-start gap-3 rounded-lg bg-paper px-5 py-4 leading-relaxed">
+      {value.icon && (
+        <span aria-hidden className="text-2xl leading-tight">
+          {value.icon}
+        </span>
+      )}
       <span>{value.text}</span>
     </div>
   );

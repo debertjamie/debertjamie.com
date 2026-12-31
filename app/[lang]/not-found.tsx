@@ -1,7 +1,8 @@
 "use client";
 import { useT } from "next-i18next/client";
 import { ExtendedLink as Link } from "@/src/components/commons/extendlink";
-import { StatusPage, primaryButton } from "@/src/components/commons/status-page";
+import { primaryButton } from "@/src/components/commons/link-styles";
+import { StatusPage } from "@/src/components/commons/status-page";
 
 export default function NotFound() {
   const { t } = useT("layout");

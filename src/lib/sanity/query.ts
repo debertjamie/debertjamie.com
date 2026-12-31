@@ -92,7 +92,13 @@ export const singleNoteQuery = groq`*[_type == "notes" && slug == $slug][0]{
   content
 }`;
 
-export const nowQuery = groq`*[_id == "now"][0] {
+// Each language has its own document ("now-zh-CN"). Until it has text, the English one ("now") is shown.
+export const nowQuery = groq`coalesce(
+  *[_id == "now-" + $lang && length(pt::text(content)) > 0][0],
+  *[_id == "now"][0]
+) {
+  "lang": select(_id == "now" => "en", $lang),
   _updatedAt,
-  content
+  content,
+  highlights[] { _key, label, title, note }
 }`;

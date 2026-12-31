@@ -1,19 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useT } from "next-i18next/client";
 
-// Click/tap to reveal (works on touch devices where :hover does not), and still
-// reveals on hover for pointer devices. Once revealed it stays revealed.
+// Covered until it is clicked, tapped or opened with the keyboard; the mouse can also peek.
 export function Spoiler({ children }: { children: ReactNode }) {
+  const { t } = useT();
   const [revealed, setRevealed] = useState(false);
+
+  if (revealed) return <span>{children}</span>;
 
   return (
     <span
       role="button"
       tabIndex={0}
-      aria-label={revealed ? undefined : "Reveal spoiler"}
-      aria-expanded={revealed}
+      aria-label={t("sanity.spoiler")}
       onClick={() => setRevealed(true)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") {
@@ -21,11 +22,7 @@ export function Spoiler({ children }: { children: ReactNode }) {
           setRevealed(true);
         }
       }}
-      className={
-        revealed
-          ? "transition-all duration-200"
-          : "bg-mist-700 blur-md hover:bg-transparent hover:blur-none transition-all duration-200 select-none cursor-pointer"
-      }
+      className="rounded-sm bg-soft box-decoration-clone text-transparent transition-colors duration-200 select-none **:text-transparent hover:bg-paper hover:text-ink hover:**:text-ink motion-reduce:transition-none"
     >
       {children}
     </span>

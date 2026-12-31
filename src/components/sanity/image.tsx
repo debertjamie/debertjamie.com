@@ -48,44 +48,41 @@ export function ImageComponent({ value }: { value: ImageValue }) {
   // bad author-authored image block must not crash the whole blog page.
   if (!source) return null;
 
+  const dimensions = dimensionsFromSource(source);
+  const width = dimensions?.width ?? 1200;
+  const height = dimensions?.height ?? 800;
+
   // Gallery items (openImage) keep the fixed thumbnail look used in the
   // horizontal strip. Inline body images render at their natural aspect ratio.
   if (value.openImage) {
     return (
-      <figure className="my-4">
+      <figure>
         <OpenImage
           caption={value.caption ?? value.alt}
-          className="rounded-sm h-64 w-48 object-cover object-top-left aspect-auto duration-300"
+          buttonClass="rounded-lg"
+          className="h-64 w-48 object-cover object-top-left"
           src={urlFor(source).url()}
           alt={value.alt ?? ""}
           loading="lazy"
-          width={160}
-          height={120}
+          width={width}
+          height={height}
           placeholder="blur"
           quality={75}
           sizes="192px"
           blurDataURL={urlFor(source).blur(10).quality(20).url()}
         />
         {value.caption && (
-          <figcaption className="text-sm text-mist-800/80 mt-2">
-            {value.caption.length > 10
-              ? `${value.caption.substring(0, 10)}...`
-              : value.caption}
-          </figcaption>
+          <figcaption className="mt-2 text-base leading-snug text-soft">{value.caption}</figcaption>
         )}
       </figure>
     );
   }
 
   // Inline blog image: fit the content column, preserve aspect ratio, no crop.
-  const dimensions = dimensionsFromSource(source);
-  const width = dimensions?.width ?? 1200;
-  const height = dimensions?.height ?? 800;
-
   return (
-    <figure className="my-4">
+    <figure className="my-8">
       <Image
-        className="rounded-sm h-auto w-full max-w-full duration-300"
+        className="h-auto w-full rounded-lg"
         src={urlFor(source).url()}
         alt={value.alt ?? ""}
         loading="lazy"
@@ -97,7 +94,7 @@ export function ImageComponent({ value }: { value: ImageValue }) {
         blurDataURL={urlFor(source).blur(10).quality(20).url()}
       />
       {value.caption && (
-        <figcaption className="text-sm text-mist-800/80 mt-2">
+        <figcaption className="mt-3 text-base leading-snug text-pretty text-soft">
           {value.caption}
         </figcaption>
       )}

@@ -40,12 +40,8 @@ export async function getAQI() {
   const response = await fetch(
     "http://api.airvisual.com/v2/city?city=yogyakarta&state=yogyakarta&country=indonesia&key=" +
       IQAirKey,
-    {
-      cache: "force-cache",
-      headers: {
-        "Cache-Control": "max-age=86400",
-      },
-    },
+    // The station reports once an hour.
+    { next: { revalidate: 3600 } },
   );
   const data = (await response.json()) as AQIData;
   if(data.status === "success") {

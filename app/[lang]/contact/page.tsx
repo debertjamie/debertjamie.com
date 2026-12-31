@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { Email } from "@/src/components/contact/email";
 import { EmailForm } from "@/src/components/contact/form";
 import { Grid } from "@/src/components/contact/grid";
-import { Reveal } from "@/src/components/commons/reveal";
 import { PageHeader } from "@/src/components/commons/page-header";
 
 export async function generateMetadata({
@@ -58,17 +57,15 @@ export default async function Contact({ params }: PageProps<"/[lang]/contact">) 
   const { t } = await getT("contact", { lng: lang });
 
   return (
-    <main className="flex flex-col pb-16">
+    <main className="flex flex-col pb-[clamp(88px,17vh,176px)]">
       <PageHeader title={t("header.title")} description={t("header.description")} />
-      <Email />
-      <Reveal className="grid gap-16 md:grid-cols-12 px-4 sm:px-8 py-16 md:py-24">
-        <div className="md:col-span-7">
+      <div className="px-4 sm:px-8">
+        <Email />
+        <div className="mt-[clamp(72px,10vw,128px)] grid gap-x-[clamp(40px,8vw,120px)] gap-y-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
           <EmailForm />
-        </div>
-        <div className="md:col-span-4 md:col-start-9">
           <Grid title={t("elsewhere.title")} wechatHandle={t("elsewhere.wechat")} />
         </div>
-      </Reveal>
+      </div>
     </main>
   );
 }

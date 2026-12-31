@@ -1,0 +1,25 @@
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+      time: "09:00"
+      timezone: Asia/Jakarta
+    commit-message:
+      prefix: chore
+      include: scope
+    # One pull request a month. Next.js and OpenNext have to move together anyway.
+    groups:
+      packages:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    # Only skips routine updates. Security updates still come through.
+    ignore:
+      # Major versions are done by hand.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # A pre-release that handles the database.
+      - dependency-name: "drizzle-*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
