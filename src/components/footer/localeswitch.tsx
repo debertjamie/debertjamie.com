@@ -18,7 +18,8 @@ export function LocaleSwitch() {
 
   function switchTo(code: string) {
     const rest = pathname.split("/").slice(2).join("/");
-    router.push(rest ? `/${code}/${rest}` : `/${code}`);
+    // Keep the query, so /blog?tab=notes stays on Notes.
+    router.push((rest ? `/${code}/${rest}` : `/${code}`) + window.location.search);
   }
 
   return (
